@@ -1,0 +1,56 @@
+<!-- Footer -->
+<footer class="bg-emerald-900 text-white mt-16">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <% if (settings.logo) { %>
+        <img src="<%= settings.logo %>" alt="<%= settings.orgName %>" class="h-8 w-auto brightness-0 invert">
+        <% } else { %>
+        <i class="fas fa-hands-helping text-emerald-400 text-lg"></i>
+        <% } %>
+        <span class="text-sm font-bold"><%= settings.orgName %></span>
+        <span class="text-emerald-300 text-xs hidden sm:inline">|</span>
+        <span class="text-emerald-200 text-xs hidden sm:inline"><%= settings.tagline %></span>
+      </div>
+      <% const ftr = settings.footer || {}; %>
+      <div class="flex items-center gap-4 text-xs text-emerald-300">
+        <% if (ftr.showContact !== false) { %>
+        <span><i class="fas fa-envelope ml-1 text-orange-400"></i><%= settings.email %></span>
+        <span><i class="fas fa-phone ml-1 text-orange-400"></i><%= settings.phone %></span>
+        <% } %>
+        <% if (ftr.showSocial !== false) { %>
+        <div class="flex gap-2">
+          <% const soc = settings.social || {}; %>
+          <% if (soc.facebook) { %><a href="<%= soc.facebook %>" target="_blank" class="w-8 h-8 rounded-full bg-emerald-800 hover:bg-orange-500 flex items-center justify-center no-underline transition-colors"><i class="fab fa-facebook-f text-white text-xs"></i></a><% } %>
+          <% if (soc.youtube) { %><a href="<%= soc.youtube %>" target="_blank" class="w-8 h-8 rounded-full bg-emerald-800 hover:bg-orange-500 flex items-center justify-center no-underline transition-colors"><i class="fab fa-youtube text-white text-xs"></i></a><% } %>
+          <% if (soc.twitter) { %><a href="<%= soc.twitter %>" target="_blank" class="w-8 h-8 rounded-full bg-emerald-800 hover:bg-orange-500 flex items-center justify-center no-underline transition-colors"><i class="fab fa-twitter text-white text-xs"></i></a><% } %>
+          <% if (soc.instagram) { %><a href="<%= soc.instagram %>" target="_blank" class="w-8 h-8 rounded-full bg-emerald-800 hover:bg-orange-500 flex items-center justify-center no-underline transition-colors"><i class="fab fa-instagram text-white text-xs"></i></a><% } %>
+          <% if (soc.linkedin) { %><a href="<%= soc.linkedin %>" target="_blank" class="w-8 h-8 rounded-full bg-emerald-800 hover:bg-orange-500 flex items-center justify-center no-underline transition-colors"><i class="fab fa-linkedin-in text-white text-xs"></i></a><% } %>
+        </div>
+        <% } %>
+      </div>
+    </div>
+    <div class="text-center text-emerald-400/60 text-[11px] mt-4 pt-4 border-t border-emerald-800/60">
+      &copy; <%= new Date().getFullYear() %> <%= settings.orgName %>। সর্বস্বত্ব সংরক্ষিত।
+    </div>
+    <% if (ftr.creditText) { %>
+    <div class="text-center text-emerald-500/50 text-[10px] mt-2"><%= ftr.creditText %></div>
+    <% } else { %>
+    <div class="text-center text-emerald-500/50 text-[10px] mt-2">Made with <span class="text-red-400">&#9829;</span> by Rony Siddiqi</div>
+    <% } %>
+  </div>
+</footer>
+
+<!-- Lightbox -->
+<div id="lightbox" class="lightbox">
+  <button class="lightbox-close" id="lightboxClose"><i class="fas fa-times"></i></button>
+  <button class="lightbox-nav lightbox-prev" id="lightboxPrev"><i class="fas fa-chevron-left"></i></button>
+  <button class="lightbox-nav lightbox-next" id="lightboxNext"><i class="fas fa-chevron-right"></i></button>
+  <img id="lightboxImg" class="lightbox-img" src="" alt="">
+  <div class="lightbox-caption" id="lightboxCaption"></div>
+  <div class="lightbox-counter" id="lightboxCounter"></div>
+</div>
+
+<script src="/js/script.js"></script>
+</body>
+</html>

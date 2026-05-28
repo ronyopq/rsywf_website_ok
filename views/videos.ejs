@@ -1,0 +1,54 @@
+<%- include('partials/header', { currentPage: 'ভিডিও গ্যালারি' }) %>
+
+<section class="relative bg-gradient-to-r from-emerald-700 to-emerald-600 py-14 lg:py-20">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-3"><i class="fas fa-video ml-3"></i>ভিডিও গ্যালারি</h1>
+    <p class="text-emerald-100 text-lg max-w-2xl mx-auto">আমাদের কার্যক্রমের ভিডিও সমূহ</p>
+  </div>
+</section>
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+  <% if (videos && videos.length > 0) { %>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <% videos.forEach(v => { %>
+        <div class="bg-white rounded-2xl shadow-md hover:shadow-xl transition-shadow overflow-hidden border border-gray-100">
+          <div class="aspect-video bg-gray-900">
+            <% if (v.url) { %>
+              <% 
+                let embedUrl = v.url;
+                if (v.url.includes('watch?v=')) {
+                  embedUrl = v.url.replace('watch?v=', 'embed/');
+                } else if (v.url.includes('youtu.be/')) {
+                  embedUrl = v.url.replace('youtu.be/', 'youtube.com/embed/');
+                } else if (v.url.includes('youtube.com/shorts/')) {
+                  embedUrl = v.url.replace('shorts/', 'embed/');
+                }
+              %>
+              <iframe class="w-full h-full" src="<%= embedUrl %>" title="<%= v.title %>" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            <% } else { %>
+              <div class="w-full h-full flex items-center justify-center bg-gray-800">
+                <i class="fas fa-play text-gray-500 text-4xl"></i>
+              </div>
+            <% } %>
+          </div>
+          <div class="p-5">
+            <h3 class="text-lg font-bold text-gray-800 mb-1"><%= v.title %></h3>
+            <% if (v.caption) { %>
+              <p class="text-gray-500 text-sm"><%= v.caption %></p>
+            <% } %>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <div class="text-center py-20">
+      <div class="w-20 h-20 mx-auto bg-gray-100 rounded-full flex items-center justify-center mb-4">
+        <i class="fas fa-video text-gray-400 text-3xl"></i>
+      </div>
+      <h3 class="text-2xl font-bold text-gray-400 mb-2">কোনো ভিডিও নেই</h3>
+      <p class="text-gray-400">এখনো কোনো ভিডিও আপলোড করা হয়নি</p>
+    </div>
+  <% } %>
+</section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,143 @@
+<%- include('partials/header', { currentPage: 'notices' }) %>
+
+<%
+const monthNames = ['','জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const typeConfig = {
+  letter: { label: 'চিঠি', icon: 'fa-envelope', color: 'amber', bg: 'from-amber-500 to-orange-500', light: 'bg-amber-50', text: 'text-amber-600' },
+  notification: { label: 'বিজ্ঞপ্তি', icon: 'fa-bullhorn', color: 'blue', bg: 'from-blue-500 to-cyan-500', light: 'bg-blue-50', text: 'text-blue-600' },
+  notice: { label: 'প্রজ্ঞাপন', icon: 'fa-clipboard-list', color: 'purple', bg: 'from-purple-500 to-violet-500', light: 'bg-purple-50', text: 'text-purple-600' },
+  order: { label: 'আদেশ', icon: 'fa-gavel', color: 'red', bg: 'from-red-500 to-rose-500', light: 'bg-red-50', text: 'text-red-600' }
+};
+const fileIcons = {
+  pdf: { icon: 'fa-file-pdf', bg: 'bg-red-50 text-red-600 hover:bg-red-100 border-red-200', ext: 'PDF' },
+  doc: { icon: 'fa-file-word', bg: 'bg-blue-50 text-blue-600 hover:bg-blue-100 border-blue-200', ext: 'DOC' },
+  docx: { icon: 'fa-file-word', bg: 'bg-blue-50 text-blue-600 hover:bg-blue-100 border-blue-200', ext: 'DOCX' },
+  xls: { icon: 'fa-file-excel', bg: 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100 border-emerald-200', ext: 'XLS' },
+  xlsx: { icon: 'fa-file-excel', bg: 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100 border-emerald-200', ext: 'XLSX' },
+  jpg: { icon: 'fa-file-image', bg: 'bg-sky-50 text-sky-600 hover:bg-sky-100 border-sky-200', ext: 'JPG' },
+  jpeg: { icon: 'fa-file-image', bg: 'bg-sky-50 text-sky-600 hover:bg-sky-100 border-sky-200', ext: 'JPEG' },
+  png: { icon: 'fa-file-image', bg: 'bg-sky-50 text-sky-600 hover:bg-sky-100 border-sky-200', ext: 'PNG' },
+  gif: { icon: 'fa-file-image', bg: 'bg-sky-50 text-sky-600 hover:bg-sky-100 border-sky-200', ext: 'GIF' },
+  webp: { icon: 'fa-file-image', bg: 'bg-sky-50 text-sky-600 hover:bg-sky-100 border-sky-200', ext: 'WEBP' },
+  zip: { icon: 'fa-file-zipper', bg: 'bg-amber-50 text-amber-600 hover:bg-amber-100 border-amber-200', ext: 'ZIP' },
+  rar: { icon: 'fa-file-zipper', bg: 'bg-amber-50 text-amber-600 hover:bg-amber-100 border-amber-200', ext: 'RAR' }
+};
+function getExt( file) {
+  if (!file) return null;
+  const e = file.split('.').pop().toLowerCase();
+  return fileIcons[e] || { icon: 'fa-file', bg: 'bg-gray-50 text-gray-600 hover:bg-gray-100 border-gray-200', ext: e.toUpperCase() };
+}
+%>
+
+<section class="relative bg-gradient-to-r from-emerald-800 to-emerald-600 text-white overflow-hidden">
+  <div class="absolute inset-0 hero-pattern opacity-20"></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 text-center relative">
+    <div class="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur rounded-full text-sm text-emerald-100 mb-5">
+      <i class="fas fa-clipboard-list"></i> নোটিশ বোর্ড
+    </div>
+    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4">চিঠি ও প্রজ্ঞাপন</h1>
+    <p class="text-lg text-emerald-100/80 max-w-2xl mx-auto">সকল প্রকাশিত দাপ্তরিক চিঠি, বিজ্ঞপ্তি, প্রজ্ঞাপন ও আদেশ</p>
+  </div>
+</section>
+
+<section class="py-16 lg:py-24 bg-gray-50">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <% if (notices && notices.length > 0) { %>
+      <div class="space-y-5">
+      <% notices.forEach((n, idx) => { %>
+        <%
+        const d = new Date(n.createdAt);
+        const day = d.getDate();
+        const month = monthNames[d.getMonth() + 1];
+        const year = d.getFullYear();
+        const tc = typeConfig[n.type] || typeConfig.notice;
+        const fc = getExt(n.file);
+        %>
+        <div class="group bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 overflow-hidden border border-gray-100 flex flex-col sm:flex-row">
+          <!-- Date Sidebar -->
+          <div class="sm:w-24 bg-gradient-to-b <%= tc.bg %> text-white flex sm:flex-col items-center justify-center gap-1 sm:gap-0 py-4 sm:py-6 px-6 sm:px-0 shrink-0">
+            <div class="sm:hidden flex items-center gap-3">
+              <div class="text-3xl font-bold leading-none"><%= day %></div>
+              <div class="text-sm font-medium opacity-90"><%= month %> <%= year %></div>
+            </div>
+            <div class="hidden sm:block text-center">
+              <div class="text-3xl font-bold leading-none mb-1"><%= day %></div>
+              <div class="text-xs font-medium opacity-90 leading-tight"><%= month %></div>
+              <div class="text-[10px] opacity-70 mt-1"><%= year %></div>
+            </div>
+          </div>
+
+          <!-- Content -->
+          <div class="flex-1 p-5 sm:p-6">
+            <div class="flex items-start gap-3 mb-3">
+              <div class="w-9 h-9 rounded-xl <%= tc.light %> flex items-center justify-center shrink-0">
+                <i class="fas <%= tc.icon %> <%= tc.text %> text-sm"></i>
+              </div>
+              <div class="min-w-0">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium <%= tc.light %> <%= tc.text %>">
+                  <i class="fas <%= tc.icon %>"></i> <%= tc.label %>
+                </span>
+                <h3 class="text-base sm:text-lg font-bold text-gray-800 mt-2 leading-snug"><%= n.title %></h3>
+              </div>
+            </div>
+            <% if (n.description) { %>
+            <p class="text-sm text-gray-500 leading-relaxed line-clamp-2 sm:line-clamp-3"><%= n.description %></p>
+            <% } %>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex sm:flex-col items-center justify-between sm:justify-center gap-3 px-5 sm:px-4 py-4 sm:py-6 bg-gray-50/50 sm:border-r border-t sm:border-t-0 border-gray-100 shrink-0">
+            <% if (n.file && fc) { %>
+            <a href="<%= n.file %>" target="_blank" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-medium border <%= fc.bg %> transition-all no-underline hover:scale-105">
+              <i class="fas <%= fc.icon %> text-sm"></i>
+              <span><%= fc.ext %></span>
+              <i class="fas fa-download text-[10px] opacity-60"></i>
+            </a>
+            <% } else { %>
+            <div class="text-center">
+              <div class="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mx-auto">
+                <i class="fas fa-file text-gray-400"></i>
+              </div>
+              <span class="text-[10px] text-gray-400 mt-1 block">কোনো ফাইল নেই</span>
+            </div>
+            <% } %>
+          </div>
+        </div>
+      <% }) %>
+      </div>
+
+      <!-- Pagination -->
+      <% if (totalPages > 1) { %>
+      <div class="flex items-center justify-center gap-2 mt-12">
+        <% if (page > 1) { %>
+        <a href="/notices?page=<%= page - 1 %>" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium bg-white border border-gray-200 text-gray-600 hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-700 transition-all no-underline">
+          <i class="fas fa-chevron-right text-xs"></i> পূর্ববর্তী
+        </a>
+        <% } %>
+        <div class="flex items-center gap-1.5">
+          <% for (let p = 1; p <= totalPages; p++) { %>
+          <a href="/notices?page=<%= p %>" class="w-10 h-10 rounded-xl text-sm font-medium flex items-center justify-center transition-all no-underline
+            <%= p === page ? 'bg-emerald-600 text-white shadow-md shadow-emerald-200 scale-105' : 'bg-white border border-gray-200 text-gray-600 hover:bg-emerald-50 hover:border-emerald-200' %>"><%= p %></a>
+          <% } %>
+        </div>
+        <% if (page < totalPages) { %>
+        <a href="/notices?page=<%= page + 1 %>" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium bg-white border border-gray-200 text-gray-600 hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-700 transition-all no-underline">
+          পরবর্তী <i class="fas fa-chevron-left text-xs"></i>
+        </a>
+        <% } %>
+      </div>
+      <% } %>
+
+    <% } else { %>
+    <div class="text-center py-20">
+      <div class="w-24 h-24 mx-auto bg-gradient-to-br from-emerald-100 to-emerald-50 rounded-2xl flex items-center justify-center mb-6 shadow-sm">
+        <i class="fas fa-envelope-open-text text-4xl text-emerald-300"></i>
+      </div>
+      <h3 class="text-2xl font-bold text-gray-400 mb-2">কোনো চিঠি/প্রজ্ঞাপন নেই</h3>
+      <p class="text-gray-400 text-base">এখনো কোনো চিঠি বা প্রজ্ঞাপন প্রকাশিত হয়নি</p>
+    </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

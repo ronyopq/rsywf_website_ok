@@ -1,0 +1,122 @@
+<%
+  const cp = typeof currentPage !== 'undefined' ? currentPage : '';
+  function isActive(page) { return cp === page ? 'active' : ''; }
+  function isSubActive(pages) { return pages.indexOf(cp) !== -1; }
+  function subActive(pages) { return isSubActive(pages) ? 'active' : ''; }
+%>
+<aside class="admin-sidebar" id="adminSidebar">
+  <div class="admin-sidebar-header">
+    <a href="/admin/dashboard" class="admin-sidebar-logo">
+      <i class="fas fa-hands-helping"></i>
+      <span>RSYWF প্রশাসক</span>
+    </a>
+    <button class="admin-sidebar-collapse-btn" id="sidebarCollapseBtn" title="সঙ্কুচিত">
+      <i class="fas fa-chevron-left"></i>
+    </button>
+    <button class="admin-sidebar-collapse-btn lg:hidden" id="sidebarCloseBtn" title="বন্ধ">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+  <nav class="admin-sidebar-nav">
+    <!-- সারসংক্ষেপ -->
+    <div class="admin-sidebar-category">সারসংক্ষেপ</div>
+    <a href="/admin/dashboard" class="admin-sidebar-item <%= isActive('dashboard') %>">
+      <i class="fas fa-chart-pie"></i><span>ড্যাশবোর্ড</span>
+    </a>
+
+    <!-- প্রতিষ্ঠান ব্যবস্থাপনা -->
+    <div class="admin-sidebar-category">প্রতিষ্ঠান ব্যবস্থাপনা</div>
+    <a href="/admin/members" class="admin-sidebar-item <%= isActive('members') %>">
+      <i class="fas fa-users"></i><span>সদস্য</span>
+    </a>
+    <div class="admin-sidebar-item <%= subActive(['volunteers','volunteer-detail']) %>">
+      <div class="admin-sidebar-item-header">
+        <i class="fas fa-hand-holding-heart"></i><span>স্বেচ্ছাসেবক</span>
+        <i class="fas fa-chevron-down admin-sidebar-arrow"></i>
+      </div>
+    </div>
+    <div class="admin-sidebar-submenu">
+      <a href="/admin/volunteers" class="admin-sidebar-subitem <%= isActive('volunteers') %>">সকল আবেদন</a>
+      <a href="/admin/volunteers?status=pending" class="admin-sidebar-subitem">অনুমোদিত</a>
+      <a href="/admin/volunteers?status=active" class="admin-sidebar-subitem">সক্রিয়</a>
+    </div>
+    <a href="/admin/donors" class="admin-sidebar-item <%= isActive('donors') %>">
+      <i class="fas fa-droplet"></i><span>রক্তদাতা</span>
+    </a>
+    <a href="/admin/contacts" class="admin-sidebar-item <%= isActive('contacts') %>">
+      <i class="fas fa-message"></i><span>বার্তা</span>
+    </a>
+
+    <!-- কন্টেন্ট ব্যবস্থাপনা -->
+    <div class="admin-sidebar-category">কন্টেন্ট ব্যবস্থাপনা</div>
+    <a href="/admin/notices" class="admin-sidebar-item <%= isActive('notices') %>">
+      <i class="fas fa-bullhorn"></i><span>নোটিশ</span>
+    </a>
+    <a href="/admin/news" class="admin-sidebar-item <%= isActive('news') %>">
+      <i class="fas fa-newspaper"></i><span>নিউজ</span>
+    </a>
+    <a href="/admin/events" class="admin-sidebar-item <%= isActive('events') %>">
+      <i class="fas fa-calendar"></i><span>ইভেন্ট</span>
+    </a>
+    <a href="/admin/blogs" class="admin-sidebar-item <%= isActive('blogs') %>">
+      <i class="fas fa-blog"></i><span>ব্লগ</span>
+    </a>
+    <a href="/admin/publications" class="admin-sidebar-item <%= isActive('publications') %>">
+      <i class="fas fa-book"></i><span>প্রকাশনা</span>
+    </a>
+    <a href="/admin/sliders" class="admin-sidebar-item <%= isActive('sliders') %>">
+      <i class="fas fa-sliders-h"></i><span>স্লাইডার</span>
+    </a>
+    <a href="/admin/speech" class="admin-sidebar-item <%= isActive('speech') %>">
+      <i class="fas fa-quote-right"></i><span>বাণী</span>
+    </a>
+    <a href="/admin/testimonials" class="admin-sidebar-item <%= isActive('testimonials') %>">
+      <i class="fas fa-star"></i><span>প্রশংসাপত্র</span>
+    </a>
+
+    <!-- মিডিয়া ব্যবস্থাপনা -->
+    <div class="admin-sidebar-category">মিডিয়া ব্যবস্থাপনা</div>
+    <a href="/admin/gallery" class="admin-sidebar-item <%= isActive('gallery') %>">
+      <i class="fas fa-images"></i><span>গ্যালারি</span>
+    </a>
+    <a href="/admin/videos" class="admin-sidebar-item <%= isActive('videos') %>">
+      <i class="fas fa-video"></i><span>ভিডিও গ্যালারি</span>
+    </a>
+
+    <!-- প্রকল্প ব্যবস্থাপনা -->
+    <div class="admin-sidebar-category">প্রকল্প ব্যবস্থাপনা</div>
+    <a href="/admin/projects" class="admin-sidebar-item <%= isActive('projects') %>">
+      <i class="fas fa-list-check"></i><span>প্রকল্প</span>
+    </a>
+
+    <!-- রিপোর্ট -->
+    <div class="admin-sidebar-category">রিপোর্ট</div>
+    <a href="/admin/reports" class="admin-sidebar-item <%= isActive('reports') %>">
+      <i class="fas fa-chart-bar"></i><span>রিপোর্ট ও এক্সপোর্ট</span>
+    </a>
+    <a href="/admin/import" class="admin-sidebar-item <%= isActive('import') %>">
+      <i class="fas fa-upload"></i><span>বাল্ক ইম্পোর্ট</span>
+    </a>
+    <a href="/admin/activity-log" class="admin-sidebar-item <%= isActive('activity-log') %>">
+      <i class="fas fa-history"></i><span>কার্যকলাপ লগ</span>
+    </a>
+
+    <!-- সিস্টেম ব্যবস্থাপনা -->
+    <div class="admin-sidebar-category">সিস্টেম ব্যবস্থাপনা</div>
+    <a href="/admin/users" class="admin-sidebar-item <%= isActive('users') %>">
+      <i class="fas fa-user-shield"></i><span>ইউজার</span>
+    </a>
+    <a href="/admin/backup" class="admin-sidebar-item <%= isActive('backup') %>">
+      <i class="fas fa-database"></i><span>ব্যাকআপ</span>
+    </a>
+    <a href="/admin/settings" class="admin-sidebar-item <%= isActive('settings') %>">
+      <i class="fas fa-gear"></i><span>সেটিংস</span>
+    </a>
+
+    <hr style="border-color:rgba(255,255,255,0.1);margin:8px 16px">
+    <a href="/admin/logout" class="admin-sidebar-item" style="color:#fca5a5">
+      <i class="fas fa-sign-out-alt"></i><span>লগআউট</span>
+    </a>
+  </nav>
+</aside>
+<div class="admin-sidebar-overlay" id="sidebarOverlay"></div>

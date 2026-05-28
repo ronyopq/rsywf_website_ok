@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ব্লগ ব্যবস্থাপনা</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tailwind.css">
+  <link rel="stylesheet" href="/css/custom.css?v=7">
+  <link rel="stylesheet" href="/css/admin-modern.css?v=1">
+  <style>
+    .ql-toolbar.ql-snow { border-radius: 0.75rem 0.75rem 0 0; border-color: #e5e7eb; font-family: 'Hind Siliguri', sans-serif; }
+    .ql-container.ql-snow { border-radius: 0 0 0.75rem 0.75rem; border-color: #e5e7eb; min-height: 250px; font-family: 'Hind Siliguri', sans-serif; font-size: 1rem; }
+    .ql-editor { min-height: 250px; }
+    .ql-editor p { margin-bottom: 0.75em; }
+  </style>
+</head>
+<body class="font-bengali bg-gray-50 admin-body">
+<div class="admin-toast" id="adminToast"><%= toastMsg || '' %></div>
+
+<%- include('../partials/admin-topbar', { pageTitle: 'ব্লগ ব্যবস্থাপনা', sessionUser: user }) %>
+
+<div class="admin-layout">
+  <%- include('../partials/admin-sidebar', { currentPage: 'blogs' }) %>
+
+  <main class="admin-content">
+    <div class="admin-page-header flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+      <h1 class="text-xl lg:text-2xl font-bold text-gray-800"><i class="fas fa-blog ml-3 text-emerald-600"></i>ব্লগ ব্যবস্থাপনা</h1>
+      <button class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-colors" onclick="showForm()"><i class="fas fa-plus ml-2"></i>নতুন পোস্ট</button>
+    </div>
+
+    <% if (editBlog) { %>
+    <div class="admin-form-card bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6" id="blogForm">
+      <h2 class="text-lg font-bold text-emerald-700 mb-5"><i class="fas fa-pen ml-2"></i>পোস্ট সম্পাদনা</h2>
+      <form action="/admin/blogs/<%= editBlog.id %>" method="POST" enctype="multipart/form-data">
+
+        <div class="space-y-5">
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">শিরোনাম *</label><input type="text" name="title" value="<%= editBlog.title %>" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">সারাংশ</label><textarea name="summary" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"><%= editBlog.summary || '' %></textarea></div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">বিস্তারিত *</label>
+            <div id="editor-edit" class="bg-white"></div>
+            <input type="hidden" name="content" id="content-edit" value="<%= editBlog.content %>">
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div><label class="block text-sm font-medium text-gray-700 mb-1.5">বিভাগ</label><input type="text" name="category" value="<%= editBlog.category || '' %>" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+            <div><label class="block text-sm font-medium text-gray-700 mb-1.5">ছবি</label><input type="file" name="image" accept="image/*" class="admin-file-input block w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-medium file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100"><% if (editBlog.image) { %><img src="<%= editBlog.image %>" class="w-20 h-20 object-cover rounded-xl mt-2"><% } %></div>
+          </div>
+        </div>
+        <div class="flex gap-3 mt-6">
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-colors"><i class="fas fa-save ml-2"></i>হালনাগাদ</button>
+          <a href="/admin/blogs" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-5 py-2.5 rounded-xl text-sm font-medium transition-colors"><i class="fas fa-times ml-2"></i>বাতিল</a>
+        </div>
+      </form>
+    </div>
+    <% } %>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6 hidden" id="blogFormNew">
+      <h2 class="text-lg font-bold text-emerald-700 mb-5"><i class="fas fa-plus ml-2"></i>নতুন পোস্ট</h2>
+      <form action="/admin/blogs" method="POST" enctype="multipart/form-data">
+        <div class="space-y-5">
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">শিরোনাম *</label><input type="text" name="title" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">সারাংশ</label><textarea name="summary" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></textarea></div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">বিস্তারিত *</label>
+            <div id="editor-new" class="bg-white"></div>
+            <input type="hidden" name="content" id="content-new">
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div><label class="block text-sm font-medium text-gray-700 mb-1.5">বিভাগ</label><input type="text" name="category" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+            <div><label class="block text-sm font-medium text-gray-700 mb-1.5">ছবি</label><input type="file" name="image" accept="image/*" class="admin-file-input block w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-medium file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100"></div>
+          </div>
+        </div>
+        <div class="flex gap-3 mt-6">
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-colors"><i class="fas fa-save ml-2"></i>সংরক্ষণ</button>
+          <button type="button" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-5 py-2.5 rounded-xl text-sm font-medium transition-colors" onclick="hideForm()"><i class="fas fa-times ml-2"></i>বাতিল</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
+      <div class="relative">
+        <i class="fas fa-search absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+        <input type="text" class="table-search pr-10 pl-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none w-full sm:w-64 bg-white" placeholder="🔍 খুঁজুন...">
+      </div>
+      <span class="text-xs text-gray-400">মোট: <%= blogs.length %> টি</span>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+      <table class="w-full">
+        <thead><tr><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">ছবি</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">শিরোনাম</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">বিভাগ</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">তারিখ</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">কার্যক্রম</th></tr></thead>
+        <tbody>
+          <% if (blogs.length) { %>
+            <% blogs.forEach(b => { %>
+            <tr class="hover:bg-gray-50/50">
+              <td class="px-4 py-3 text-sm text-gray-700 border-b border-gray-50"><% if (b.image) { %><img src="<%= b.image %>" class="w-10 h-10 rounded-lg object-cover"><% } else { %><span class="text-gray-400">-</span><% } %></td>
+              <td class="px-4 py-3 text-sm text-gray-700 border-b border-gray-50 font-medium"><%= b.title %></td>
+              <td class="px-4 py-3 text-sm text-gray-700 border-b border-gray-50"><%= b.category || '-' %></td>
+              <td class="px-4 py-3 text-sm text-gray-700 border-b border-gray-50"><%= new Date(b.createdAt).toLocaleDateString('bn-BD') %></td>
+              <td class="px-4 py-3 text-sm text-gray-700 border-b border-gray-50">
+                <div class="flex gap-2">
+                  <a href="/admin/blogs/edit/<%= b.id %>" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"><i class="fas fa-pen"></i></a>
+                  <form action="/admin/blogs/<%= b.id %>" method="POST" style="display:inline;">
+                    <input type="hidden" name="_method" value="DELETE">
+                    <button type="button" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition-colors" data-confirm="<%= b.title %>-টি মুছবেন?"><i class="fas fa-trash"></i></button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            <% }) %>
+          <% } else { %>
+            <tr><td colspan="5" class="px-4 py-12 text-center">
+              <div class="text-4xl text-gray-300 mb-3"><i class="fas fa-blog"></i></div>
+              <p class="text-gray-400 text-sm">কোনো ব্লগ পোস্ট নেই</p>
+            </td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <div class="text-5xl mb-3">⚠️</div>
+    <h3 class="text-lg font-bold text-gray-800 mb-2">নিশ্চিত করুন</h3>
+    <p class="text-gray-500 text-sm mb-6" id="confirmMsg">আপনি কি নিশ্চিত?</p>
+    <div class="flex gap-3 justify-center">
+      <button class="bg-red-500 hover:bg-red-600 text-white px-6 py-2.5 rounded-xl text-sm font-medium transition-colors" id="confirmYes">হ্যাঁ</button>
+      <button class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2.5 rounded-xl text-sm font-medium transition-colors" id="confirmNo">বাতিল</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/admin.js?v=7"></script>
+<script src="/js/admin-modern.js?v=1"></script>
+<script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+<script>
+const toast = document.getElementById('adminToast');
+if (toast && toast.textContent.trim()) { toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 4000); }
+function showForm() { document.getElementById('blogFormNew').classList.remove('hidden'); window.scrollTo({top: 0, behavior: 'smooth'}); }
+function hideForm() { document.getElementById('blogFormNew').classList.add('hidden'); }
+
+const toolbarOptions = [
+  ['bold', 'italic', 'underline', 'strike'],
+  ['blockquote', 'code-block'],
+  [{ 'header': 1 }, { 'header': 2 }],
+  [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+  [{ 'script': 'sub'}, { 'script': 'super' }],
+  [{ 'indent': '-1'}, { 'indent': '+1' }],
+  [{ 'direction': 'rtl' }],
+  [{ 'size': ['small', false, 'large', 'huge'] }],
+  [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+  [{ 'color': [] }, { 'background': [] }],
+  [{ 'font': [] }],
+  [{ 'align': [] }],
+  ['clean'],
+  ['link', 'image', 'video']
+];
+
+// Initialize Quill for New Form
+const quillNew = new Quill('#editor-new', {
+  theme: 'snow',
+  modules: { toolbar: toolbarOptions },
+  placeholder: 'এখানে ব্লগের বিস্তারিত লিখুন...'
+});
+const formNew = document.querySelector('#blogFormNew form');
+if (formNew) {
+  formNew.onsubmit = function() {
+    document.querySelector('#content-new').value = quillNew.root.innerHTML;
+  };
+}
+
+// Initialize Quill for Edit Form
+const editorEdit = document.querySelector('#editor-edit');
+if (editorEdit) {
+  const quillEdit = new Quill('#editor-edit', {
+    theme: 'snow',
+    modules: { toolbar: toolbarOptions }
+  });
+  // Set initial value
+  const initialContent = document.querySelector('#content-edit').value;
+  quillEdit.clipboard.dangerouslyPasteHTML(initialContent);
+  
+  const formEdit = editorEdit.closest('form');
+  formEdit.onsubmit = function() {
+    document.querySelector('#content-edit').value = quillEdit.root.innerHTML;
+  };
+}
+</script>
+</body>
+</html>

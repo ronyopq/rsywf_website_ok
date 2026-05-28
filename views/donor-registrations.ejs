@@ -1,0 +1,101 @@
+<%- include('partials/header', { currentPage: 'ডোনার নিবন্ধন' }) %>
+
+<section class="relative overflow-hidden bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 py-14 lg:py-20">
+  <div class="absolute inset-0 opacity-10"><div class="absolute top-10 left-10 text-7xl">❤️</div><div class="absolute bottom-10 right-10 text-6xl">🩸</div></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
+    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-3"><i class="fas fa-hand-holding-heart ml-3"></i>ডোনার নিবন্ধন</h1>
+    <p class="text-emerald-100 text-lg max-w-2xl mx-auto">নিবন্ধিত হন এবং একটি জীবন বাঁচাতে সাহায্য করুন</p>
+  </div>
+</section>
+
+<% if (typeof toastMsg !== 'undefined' && toastMsg) { %>
+<div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-white rounded-xl shadow-2xl z-[9999] px-6 py-4 border-r-4 border-emerald-600 text-base font-medium animate-[slideDown_0.3s_ease] flex items-center gap-3">
+  <i class="fas fa-check-circle text-emerald-600 text-xl"></i><%= toastMsg %>
+</div>
+<% } %>
+
+<section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+  <div class="bg-white rounded-2xl shadow-md border border-gray-100 p-6 sm:p-8 lg:p-10">
+    <div class="flex items-center gap-3 mb-8">
+      <div class="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center">
+        <i class="fas fa-user-plus text-orange-600"></i>
+      </div>
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-gray-800">নতুন ডোনার</h2>
+        <p class="text-gray-500 text-sm mt-1">নিচের ফর্মটি পূরণ করে নিবন্ধন করুন</p>
+      </div>
+    </div>
+
+    <form action="/donor-registrations/register" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <label class="block text-gray-700 font-semibold mb-2"><i class="fas fa-user ml-1.5 text-emerald-600"></i>নাম <span class="text-red-500">*</span></label>
+        <input type="text" name="name" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition-all text-base bg-gray-50">
+      </div>
+      <div>
+        <label class="block text-gray-700 font-semibold mb-2"><i class="fas fa-envelope ml-1.5 text-emerald-600"></i>ইমেইল</label>
+        <input type="email" name="email" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition-all text-base bg-gray-50">
+      </div>
+      <div>
+        <label class="block text-gray-700 font-semibold mb-2"><i class="fas fa-phone ml-1.5 text-emerald-600"></i>ফোন <span class="text-red-500">*</span></label>
+        <input type="text" name="phone" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition-all text-base bg-gray-50">
+      </div>
+      <div>
+        <label class="block text-gray-700 font-semibold mb-2"><i class="fas fa-location-dot ml-1.5 text-emerald-600"></i>ঠিকানা <span class="text-red-500">*</span></label>
+        <input type="text" name="address" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition-all text-base bg-gray-50">
+      </div>
+      <div>
+        <label class="block text-gray-700 font-semibold mb-2"><i class="fas fa-droplet ml-1.5 text-emerald-600"></i>রক্তের গ্রুপ <span class="text-red-500">*</span></label>
+        <select name="bloodGroup" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition-all text-base bg-gray-50">
+          <option value="">— নির্বাচন করুন —</option>
+          <option value="A+">A+</option><option value="A-">A-</option>
+          <option value="B+">B+</option><option value="B-">B-</option>
+          <option value="O+">O+</option><option value="O-">O-</option>
+          <option value="AB+">AB+</option><option value="AB-">AB-</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-gray-700 font-semibold mb-2"><i class="fas fa-calendar-alt ml-1.5 text-emerald-600"></i>সর্বশেষ রক্তদানের তারিখ</label>
+        <input type="date" name="lastDonate" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition-all text-base bg-gray-50">
+      </div>
+      <div class="md:col-span-2">
+        <label class="block text-gray-700 font-semibold mb-2"><i class="fas fa-camera ml-1.5 text-emerald-600"></i>প্রোফাইল ছবি</label>
+        <div class="relative">
+          <input type="file" name="image" accept="image/*" class="w-full px-4 py-3 rounded-xl border border-gray-200 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:text-emerald-700 file:text-sm file:font-medium hover:file:bg-emerald-100 bg-gray-50" onchange="previewImage(event)">
+          <div id="previewContainer" class="hidden mt-3 relative inline-block">
+            <img id="imagePreview" class="w-20 h-20 rounded-xl object-cover border-2 border-emerald-300 shadow-sm">
+            <button type="button" onclick="clearPreview()" class="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full text-xs flex items-center justify-center hover:bg-red-600"><i class="fas fa-times"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="md:col-span-2 flex flex-col sm:flex-row gap-4">
+        <button type="submit" class="flex-1 px-6 py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-lg rounded-xl no-underline transition-colors flex items-center justify-center gap-2">
+          <i class="fas fa-hand-holding-heart"></i> নিবন্ধন করুন
+        </button>
+        <a href="/blood-donor" class="px-6 py-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl no-underline transition-colors flex items-center justify-center gap-2">
+          <i class="fas fa-list"></i> ডোনার তালিকা
+        </a>
+      </div>
+    </form>
+  </div>
+</section>
+
+<script>
+setTimeout(() => { const t = document.getElementById('toast'); if(t) t.remove(); }, 4000);
+function previewImage(e) {
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = function(ev) {
+    const c = document.getElementById('previewContainer');
+    document.getElementById('imagePreview').src = ev.target.result;
+    c.classList.remove('hidden');
+  };
+  r.readAsDataURL(f);
+}
+function clearPreview() {
+  document.getElementById('previewContainer').classList.add('hidden');
+  const fi = document.querySelector('input[name="image"]');
+  if(fi) fi.value = '';
+}
+</script>
+
+<%- include('partials/footer') %>

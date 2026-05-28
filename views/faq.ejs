@@ -1,0 +1,131 @@
+<%- include('partials/header', { currentPage: 'faq' }) %>
+
+<section class="relative overflow-hidden bg-gradient-to-br from-emerald-900 via-emerald-700 to-teal-600 py-16 lg:py-24">
+  <div class="absolute inset-0 opacity-10"><div class="absolute top-16 left-16 w-64 h-64 bg-white rounded-full blur-3xl"></div><div class="absolute bottom-16 right-16 w-48 h-48 bg-emerald-300 rounded-full blur-3xl"></div></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
+    <div class="inline-flex items-center gap-2 px-5 py-2 bg-white/10 backdrop-blur rounded-full text-sm text-emerald-100 mb-5"><i class="fas fa-question-circle"></i> FAQ</div>
+    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">প্রায়শই জিজ্ঞাসিত প্রশ্ন</h1>
+    <p class="text-lg text-emerald-100/80">আপনার সাধারণ প্রশ্নগুলোর উত্তর</p>
+  </div>
+</section>
+
+<section class="py-16 lg:py-24">
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="space-y-4">
+      <div class="bg-white rounded-2xl shadow-md border border-gray-50 overflow-hidden">
+        <button class="faq-btn w-full flex items-center justify-between p-5 lg:p-6 text-left hover:bg-gray-50/50 transition-colors" onclick="toggleFaq(this)">
+          <span class="font-bold text-gray-800 pr-4 text-base lg:text-lg">RSYWF কী?</span>
+          <i class="faq-icon fas fa-plus text-emerald-500 text-sm shrink-0"></i>
+        </button>
+        <div class="faq-content overflow-hidden max-h-0 transition-all duration-300">
+          <div class="px-5 lg:px-6 pb-5 lg:pb-6 text-gray-600 leading-relaxed border-t border-gray-100 pt-4">
+            <p><strong>রাজগঞ্জ ছাত্র-যুব কল্যাণ ফাউন্ডেশন (RSYWF)</strong> একটি অরাজনৈতিক, অলাভজনক ও সম্পূর্ণ স্বেচ্ছাসেবী সংগঠন। ২০১৯ সালে প্রতিষ্ঠিত, যা যুব উন্নয়ন অধিদপ্তর, বাংলাদেশ সরকার কর্তৃক নিবন্ধিত (নিবন্ধন নং: যুউঅ/নোয়া-২৩)।</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-md border border-gray-50 overflow-hidden">
+        <button class="faq-btn w-full flex items-center justify-between p-5 lg:p-6 text-left hover:bg-gray-50/50 transition-colors" onclick="toggleFaq(this)">
+          <span class="font-bold text-gray-800 pr-4 text-base lg:text-lg">RSYWF-এর মূল লক্ষ্য কী?</span>
+          <i class="faq-icon fas fa-plus text-emerald-500 text-sm shrink-0"></i>
+        </button>
+        <div class="faq-content overflow-hidden max-h-0 transition-all duration-300">
+          <div class="px-5 lg:px-6 pb-5 lg:pb-6 text-gray-600 leading-relaxed border-t border-gray-100 pt-4">
+            <p>একটি জ্ঞানভিত্তিক, দক্ষ ও বৈষম্যহীন সমাজ গড়ে তোলা, যেখানে প্রতিটি যুবক হবে স্বাবলম্বী এবং প্রতিটি আর্তমানবতা পাবে নিরাপদ ও মর্যাদাপূর্ণ জীবনের নিশ্চয়তা।</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-md border border-gray-50 overflow-hidden">
+        <button class="faq-btn w-full flex items-center justify-between p-5 lg:p-6 text-left hover:bg-gray-50/50 transition-colors" onclick="toggleFaq(this)">
+          <span class="font-bold text-gray-800 pr-4 text-base lg:text-lg">আমি কীভাবে সদস্য হতে পারি?</span>
+          <i class="faq-icon fas fa-plus text-emerald-500 text-sm shrink-0"></i>
+        </button>
+        <div class="faq-content overflow-hidden max-h-0 transition-all duration-300">
+          <div class="px-5 lg:px-6 pb-5 lg:pb-6 text-gray-600 leading-relaxed border-t border-gray-100 pt-4">
+            <p>আপনি আমাদের ওয়েবসাইটের <a href="/member-register" class="text-emerald-600 font-medium hover:underline">সদস্য নিবন্ধন</a> ফর্ম পূরণ করে আবেদন করতে পারেন। এছাড়াও আমাদের কার্যালয়ে সরাসরি যোগাযোগ করতে পারেন। সদস্য হওয়ার জন্য আপনাকে হতে হবে ১৮ বছরের উপরে এবং সমাজসেবায় আগ্রহী।</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-md border border-gray-50 overflow-hidden">
+        <button class="faq-btn w-full flex items-center justify-between p-5 lg:p-6 text-left hover:bg-gray-50/50 transition-colors" onclick="toggleFaq(this)">
+          <span class="font-bold text-gray-800 pr-4 text-base lg:text-lg">রক্তদানের জন্য কীভাবে নিবন্ধন করব?</span>
+          <i class="faq-icon fas fa-plus text-emerald-500 text-sm shrink-0"></i>
+        </button>
+        <div class="faq-content overflow-hidden max-h-0 transition-all duration-300">
+          <div class="px-5 lg:px-6 pb-5 lg:pb-6 text-gray-600 leading-relaxed border-t border-gray-100 pt-4">
+            <p>আমাদের <a href="/blood-donation#register" class="text-emerald-600 font-medium hover:underline">রক্তদান কর্মসূচি</a> পেজে গিয়ে "ডোনার নিবন্ধন" ফর্ম পূরণ করুন। আপনার নাম, মোবাইল নম্বর, ঠিকানা ও রক্তের গ্রুপ দিলেই নিবন্ধন সম্পন্ন হবে। জরুরি প্রয়োজনে আমরা আপনার সাথে যোগাযোগ করব।</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-md border border-gray-50 overflow-hidden">
+        <button class="faq-btn w-full flex items-center justify-between p-5 lg:p-6 text-left hover:bg-gray-50/50 transition-colors" onclick="toggleFaq(this)">
+          <span class="font-bold text-gray-800 pr-4 text-base lg:text-lg">অক্সিজেন সেবা ও নেবুলাইজার সেবা কীভাবে পাব?</span>
+          <i class="faq-icon fas fa-plus text-emerald-500 text-sm shrink-0"></i>
+        </button>
+        <div class="faq-content overflow-hidden max-h-0 transition-all duration-300">
+          <div class="px-5 lg:px-6 pb-5 lg:pb-6 text-gray-600 leading-relaxed border-t border-gray-100 pt-4">
+            <p>আমাদের <a href="/oxygen-service" class="text-emerald-600 font-medium hover:underline">ফ্রি অক্সিজেন সিলিন্ডার সেবা</a> ও <a href="/nebulizer-service" class="text-emerald-600 font-medium hover:underline">ফ্রি নেবুলাইজার সেবা</a> পেজে বিস্তারিত দেওয়া আছে। জরুরি প্রয়োজনে আমাদের হটলাইন <strong><%= settings.hotline %></strong>-এ যোগাযোগ করুন।</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-md border border-gray-50 overflow-hidden">
+        <button class="faq-btn w-full flex items-center justify-between p-5 lg:p-6 text-left hover:bg-gray-50/50 transition-colors" onclick="toggleFaq(this)">
+          <span class="font-bold text-gray-800 pr-4 text-base lg:text-lg">আমরা কীভাবে সহযোগিতা করতে পারি?</span>
+          <i class="faq-icon fas fa-plus text-emerald-500 text-sm shrink-0"></i>
+        </button>
+        <div class="faq-content overflow-hidden max-h-0 transition-all duration-300">
+          <div class="px-5 lg:px-6 pb-5 lg:pb-6 text-gray-600 leading-relaxed border-t border-gray-100 pt-4">
+            <p>আপনি বিভিন্নভাবে সহযোগিতা করতে পারেন: (১) স্বেচ্ছাসেবক হিসেবে যোগ দিন, (২) আর্থিক সহায়তা দিন, (৩) রক্তদাতা হিসেবে নিবন্ধন করুন, (৪) আমাদের কার্যক্রম সম্পর্কে অন্যদের জানান, (৫) প্রয়োজনে আমাদের সাথে যোগাযোগ করুন <strong><%= settings.hotline %></strong>।</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-md border border-gray-50 overflow-hidden">
+        <button class="faq-btn w-full flex items-center justify-between p-5 lg:p-6 text-left hover:bg-gray-50/50 transition-colors" onclick="toggleFaq(this)">
+          <span class="font-bold text-gray-800 pr-4 text-base lg:text-lg">আমাদের ঠিকানা ও যোগাযোগের মাধ্যম কী?</span>
+          <i class="faq-icon fas fa-plus text-emerald-500 text-sm shrink-0"></i>
+        </button>
+        <div class="faq-content overflow-hidden max-h-0 transition-all duration-300">
+          <div class="px-5 lg:px-6 pb-5 lg:pb-6 text-gray-600 leading-relaxed border-t border-gray-100 pt-4">
+            <p><strong>ঠিকানা:</strong> রাজগঞ্জ স্কুল এন্ড কলেজ মার্কেট (দোকান নং-৭০), পোস্ট: রাজগঞ্জ, উপজেলা: বেগমগঞ্জ, জেলা: নোয়াখালী।<br>
+            <strong>মোবাইল:</strong> <%= settings.phone %><br>
+            <strong>ই-মেইল:</strong> <%= settings.email %></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-md border border-gray-50 overflow-hidden">
+        <button class="faq-btn w-full flex items-center justify-between p-5 lg:p-6 text-left hover:bg-gray-50/50 transition-colors" onclick="toggleFaq(this)">
+          <span class="font-bold text-gray-800 pr-4 text-base lg:text-lg">RSYWF কীভাবে অর্থায়ন করে?</span>
+          <i class="faq-icon fas fa-plus text-emerald-500 text-sm shrink-0"></i>
+        </button>
+        <div class="faq-content overflow-hidden max-h-0 transition-all duration-300">
+          <div class="px-5 lg:px-6 pb-5 lg:pb-6 text-gray-600 leading-relaxed border-t border-gray-100 pt-4">
+            <p>আমাদের অর্থায়নের প্রধান উৎস: সদস্যদের চাঁদা, দানশীল ব্যক্তিদের অনুদান এবং বিভিন্ন প্রতিষ্ঠানের সহায়তা। আমরা সম্পূর্ণ স্বচ্ছতার সাথে সকল আয়-ব্যয় হিসাব সংরক্ষণ করি এবং প্রয়োজনে যে কোনো ব্যক্তি বা প্রতিষ্ঠানের কাছে তা উপস্থাপন করি।</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+function toggleFaq(btn) {
+  const content = btn.nextElementSibling;
+  const icon = btn.querySelector('.faq-icon');
+  const isOpen = content.style.maxHeight && content.style.maxHeight !== '0px';
+  if (isOpen) {
+    content.style.maxHeight = '0px';
+    icon.className = 'faq-icon fas fa-plus text-emerald-500 text-sm shrink-0';
+  } else {
+    content.style.maxHeight = content.scrollHeight + 'px';
+    icon.className = 'faq-icon fas fa-minus text-emerald-500 text-sm shrink-0';
+  }
+}
+</script>
+
+<%- include('partials/footer') %>

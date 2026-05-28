@@ -1,0 +1,194 @@
+<%- include('partials/header', { currentPage: 'gallery' }) %>
+<link rel="stylesheet" href="/css/gallery.css">
+<style>
+  #galleryGrid { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; }
+  @media (min-width: 768px) { #galleryGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+  @media (min-width: 1024px) { #galleryGrid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+  @media (min-width: 1280px) { #galleryGrid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
+</style>
+
+<section class="bg-gradient-to-r from-emerald-800 to-emerald-600 text-white py-12 lg:py-16">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold mb-3">ফটো গ্যালারি</h1>
+    <p class="text-lg text-emerald-100">আমাদের কার্যক্রমের ছবি</p>
+  </div>
+</section>
+
+<section class="py-8 lg:py-10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <form action="/gallery" method="GET" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 lg:p-6 mb-8">
+      <div class="filter-bar">
+        <div class="relative flex-1 min-w-[200px]">
+          <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+          <input type="text" name="search" value="<%= query.search || '' %>" placeholder="খুঁজুন..." class="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none bg-white">
+        </div>
+        <select name="project" class="min-w-[160px] py-2.5 px-4 border border-gray-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+          <option value="">সকল প্রকল্প</option>
+          <% (projects || []).forEach(p => { %>
+          <option value="<%= p.id %>" <%= String(query.project) === String(p.id) ? 'selected' : '' %>><%= p.title %></option>
+          <% }) %>
+        </select>
+        <select name="year" class="min-w-[120px] py-2.5 px-4 border border-gray-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+          <option value="">সকল বছর</option>
+          <% (years || []).forEach(y => { %>
+          <option value="<%= y %>" <%= String(query.year) === String(y) ? 'selected' : '' %>><%= y %></option>
+          <% }) %>
+        </select>
+        <select name="category" class="min-w-[140px] py-2.5 px-4 border border-gray-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+          <option value="">সব ক্যাটাগরি</option>
+          <% (categories || []).forEach(c => { %>
+          <option value="<%= c %>" <%= query.category === c ? 'selected' : '' %>><%= {
+            'Project Activity': 'প্রকল্প কার্যক্রম',
+            'Training': 'প্রশিক্ষণ',
+            'Workshop': 'ওয়ার্কশপ',
+            'Meeting': 'সভা',
+            'Awareness Campaign': 'সচেতনতা প্রচারণা',
+            'Distribution': 'বিতরণ',
+            'Event': 'ইভেন্ট',
+            'Field Visit': 'ফিল্ড ভিজিট',
+            'Volunteer Activity': 'স্বেচ্ছাসেবক কার্যক্রম',
+            'Office Activity': 'অফিস কার্যক্রম',
+            'other': 'অন্যান্য'
+          }[c] || c %></option>
+          <% }) %>
+        </select>
+        <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-medium transition-colors"><i class="fas fa-filter ml-1.5"></i>ফিল্টার</button>
+        <% if (query.search || query.project || query.year || query.category) { %>
+        <a href="/gallery" class="px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl text-sm font-medium transition-colors no-underline"><i class="fas fa-times ml-1"></i>রিসেট</a>
+        <% } %>
+      </div>
+    </form>
+
+    <% if (totalItems > 0) { %>
+    <div class="flex items-center justify-between mb-6">
+      <p class="text-sm text-gray-500"><%= totalItems %> টি ছবি</p>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 lg:gap-6" id="galleryGrid">
+      <% gallery.forEach((g, index) => { %>
+      <div class="gallery-card cursor-pointer" onclick="openLightbox(<%= index %>)">
+        <img src="<%= g.image %>" alt="<%= g.alt_text || g.caption || 'গ্যালারি ছবি' %>" loading="lazy" class="gallery-img" data-index="<%= index %>">
+        <div class="p-3">
+          <h3 class="text-sm font-semibold text-gray-800 truncate"><%= g.title || '(শিরোনাম নেই)' %></h3>
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <% if (g.featured) { %><span class="gallery-badge gallery-badge-featured"><i class="fas fa-star text-xs"></i> ফিচার্ড</span><% } %>
+            <% if (g.project_id) { 
+              const project = (projects || []).find(p => p.id === g.project_id);
+              if (project) { %>
+            <span class="gallery-badge gallery-badge-project"><%= project.title %></span>
+            <% }} else { %>
+            <span class="gallery-badge gallery-badge-project">অন্যান্য</span>
+            <% } %>
+            <% if (g.category && g.category !== 'other') { %>
+            <span class="gallery-badge gallery-badge-category"><%= { 'Project Activity': 'প্রকল্প', 'Training': 'প্রশিক্ষণ', 'Workshop': 'ওয়ার্কশপ', 'Meeting': 'সভা', 'Awareness Campaign': 'সচেতনতা', 'Distribution': 'বিতরণ', 'Event': 'ইভেন্ট', 'Field Visit': 'ফিল্ড ভিজিট', 'Volunteer Activity': 'স্বেচ্ছাসেবক', 'Office Activity': 'অফিস', 'other': 'অন্যান্য' }[g.category] || g.category %></span>
+            <% } %>
+            <% if (g.year) { %><span class="gallery-badge gallery-badge-year"><%= g.year %></span><% } %>
+          </div>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+
+    <% if (totalPages > 1) { %>
+    <div class="flex items-center justify-center gap-2 mt-12">
+      <% if (page > 1) { %>
+      <a href="?page=<%= page - 1 %><%= query.search ? '&search=' + encodeURIComponent(query.search) : '' %><%= query.project ? '&project=' + query.project : '' %><%= query.year ? '&year=' + query.year : '' %><%= query.category ? '&category=' + encodeURIComponent(query.category) : '' %>" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium bg-white border border-gray-200 text-gray-600 hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-700 transition-all no-underline">
+        <i class="fas fa-chevron-right text-xs"></i> পূর্ববর্তী
+      </a>
+      <% } %>
+      <% for (let p = 1; p <= totalPages; p++) { %>
+      <a href="?page=<%= p %><%= query.search ? '&search=' + encodeURIComponent(query.search) : '' %><%= query.project ? '&project=' + query.project : '' %><%= query.year ? '&year=' + query.year : '' %><%= query.category ? '&category=' + encodeURIComponent(query.category) : '' %>" class="w-10 h-10 rounded-xl text-sm font-medium flex items-center justify-center transition-all no-underline <%= p === page ? 'bg-emerald-600 text-white shadow-md shadow-emerald-200 scale-105' : 'bg-white border border-gray-200 text-gray-600 hover:bg-emerald-50 hover:border-emerald-200' %>"><%= p %></a>
+      <% } %>
+      <% if (page < totalPages) { %>
+      <a href="?page=<%= page + 1 %><%= query.search ? '&search=' + encodeURIComponent(query.search) : '' %><%= query.project ? '&project=' + query.project : '' %><%= query.year ? '&year=' + query.year : '' %><%= query.category ? '&category=' + encodeURIComponent(query.category) : '' %>" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium bg-white border border-gray-200 text-gray-600 hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-700 transition-all no-underline">
+        পরবর্তী <i class="fas fa-chevron-left text-xs"></i>
+      </a>
+      <% } %>
+    </div>
+    <% } %>
+
+    <% } else { %>
+    <div class="text-center py-16">
+      <div class="text-6xl text-gray-200 mb-4"><i class="fas fa-images"></i></div>
+      <p class="text-gray-400 text-lg mb-2">কোনো ছবি পাওয়া যায়নি</p>
+      <p class="text-gray-400 text-sm">অনুগ্রহ করে অন্য ফিল্টার ব্যবহার করুন</p>
+      <a href="/gallery" class="inline-block mt-4 px-6 py-2.5 bg-emerald-600 text-white rounded-xl text-sm font-medium hover:bg-emerald-700 transition-colors no-underline"><i class="fas fa-redo ml-1.5"></i>সব ছবি দেখুন</a>
+    </div>
+    <% } %>
+  </div>
+</section>
+
+<!-- Lightbox -->
+<div class="glightbox-overlay" id="lightbox">
+  <button class="glightbox-close" onclick="closeLightbox()">&times;</button>
+  <button class="glightbox-nav glightbox-prev" onclick="moveLightbox(-1)"><i class="fas fa-chevron-left"></i></button>
+  <img id="lightboxImg" src="" alt="">
+  <button class="glightbox-nav glightbox-next" onclick="moveLightbox(1)"><i class="fas fa-chevron-right"></i></button>
+  <div class="glightbox-counter" id="lightboxCounter"></div>
+  <div class="glightbox-caption" id="lightboxCaption"></div>
+  <div class="glightbox-info" id="lightboxInfo"></div>
+</div>
+
+<script>
+var galleryImages = [];
+<% gallery.forEach((g, i) => { %>
+galleryImages.push({
+  src: '<%= g.image.replace(/'/g, "\\'") %>',
+  title: '<%= (g.title || "").replace(/'/g, "\\'") %>',
+  caption: '<%= (g.caption || "").replace(/'/g, "\\'") %>',
+  project: '<%= g.project_id ? ((projects || []).find(p => p.id === g.project_id)?.title || "").replace(/'/g, "\\'") : "" %>',
+  year: '<%= g.year || "" %>',
+  category: '<%= (g.category || "").replace(/'/g, "\\'") %>'
+});
+<% }) %>
+
+var currentIndex = 0;
+var lightbox = document.getElementById('lightbox');
+var lightboxImg = document.getElementById('lightboxImg');
+var lightboxCaption = document.getElementById('lightboxCaption');
+var lightboxInfo = document.getElementById('lightboxInfo');
+var lightboxCounter = document.getElementById('lightboxCounter');
+
+function openLightbox(index) {
+  currentIndex = index;
+  updateLightbox();
+  lightbox.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  lightbox.classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+function moveLightbox(dir) {
+  currentIndex = (currentIndex + dir + galleryImages.length) % galleryImages.length;
+  updateLightbox();
+}
+
+function updateLightbox() {
+  var img = galleryImages[currentIndex];
+  lightboxImg.src = img.src;
+  lightboxCounter.textContent = (currentIndex + 1) + ' / ' + galleryImages.length;
+
+  var parts = [];
+  if (img.title) parts.push(img.title);
+  lightboxCaption.textContent = parts.join(' — ');
+
+  var info = [];
+  if (img.project) info.push('<i class="fas fa-folder-open ml-1"></i>' + img.project);
+  if (img.category && img.category !== 'other') info.push(img.category);
+  if (img.year) info.push(img.year);
+  if (img.caption) info.push(img.caption);
+  lightboxInfo.innerHTML = info.join(' &middot; ');
+}
+
+document.addEventListener('keydown', function(e) {
+  if (!lightbox.classList.contains('active')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowLeft') moveLightbox(-1);
+  if (e.key === 'ArrowRight') moveLightbox(1);
+});
+</script>
+
+<%- include('partials/footer') %>

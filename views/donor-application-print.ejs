@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>আবেদন কপি - <%= donor.name %></title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Hind Siliguri',sans-serif;background:#fff;color:#1f2937;font-size:12px;line-height:1.5}
+  @page{size:A4;margin:12mm}
+  @media print{body{background:#fff}.no-print,.print-btn{display:none!important}}
+  .a4-page{width:210mm;min-height:297mm;padding:0;margin:0 auto;background:#fff}
+  .org-header{display:flex;align-items:center;gap:12px;border-bottom:2px solid #dc2626;padding-bottom:12px;margin-bottom:16px}
+  .org-logo{width:60px;height:60px;border-radius:8px;overflow:hidden;background:#fef2f2;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .org-logo img{width:100%;height:100%;object-fit:contain}
+  .org-info h1{font-size:18px;color:#dc2626;margin-bottom:2px}
+  .org-info p{font-size:10px;color:#6b7280}
+  .photo-area{position:absolute;top:0;left:0;width:120px;height:140px;border:2px solid #d1d5db;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f9fafb}
+  .photo-area img{width:100%;height:100%;object-fit:cover}
+  .photo-area .no-photo{font-size:36px;color:#d1d5db}
+  .form-title{text-align:center;font-size:16px;font-weight:700;color:#1f2937;margin-bottom:16px;padding:8px;background:#fef2f2;border-radius:8px}
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px}
+  .info-row{display:flex;padding:4px 0;border-bottom:1px solid #f3f4f6}
+  .info-label{font-weight:600;color:#374151;min-width:120px;flex-shrink:0}
+  .info-value{color:#1f2937;flex:1}
+  .info-value.pending{color:#d97706;font-weight:600}
+  .section-title{font-size:13px;font-weight:700;color:#dc2626;margin:12px 0 8px;padding-bottom:4px;border-bottom:1px solid #fecaca}
+  .footer-note{margin-top:16px;padding:8px;background:#fef3c7;border-radius:6px;text-align:center;font-size:10px;color:#92400e}
+  .print-btn{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:10px 24px;background:#dc2626;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;z-index:999;font-family:'Hind Siliguri',sans-serif}
+  .print-btn:hover{background:#b91c1c}
+  .status-badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:10px;font-weight:600}
+  .status-pending{background:#fef3c7;color:#d97706}
+  .status-approved{background:#d1fae5;color:#059669}
+  .status-rejected{background:#fee2e2;color:#dc2626}
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()"><i class="fas fa-download"></i> PDF ডাউনলোড / প্রিন্ট</button>
+
+<div class="a4-page" style="padding:20px;position:relative;">
+  <!-- Header -->
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;position:relative;">
+    <div class="org-header" style="flex:1;border:none;padding:0;margin:0;">
+      <div class="org-logo">
+        <% if (settings.logo) { %><img src="<%= settings.logo %>" alt="Logo"><% } else { %><i class="fas fa-hands-helping" style="font-size:28px;color:#dc2626"></i><% } %>
+      </div>
+      <div class="org-info">
+        <h1><%= settings.orgFullName || settings.orgName || 'RSYWF' %></h1>
+        <p><%= settings.address || '' %></p>
+        <p><%= settings.phone ? '📞 '+settings.phone : '' %> <%= settings.email ? '| ✉ '+settings.email : '' %></p>
+        <p>ওয়েবসাইট: <%= typeof hostname !== 'undefined' ? hostname : 'rsywf.org' %></p>
+      </div>
+    </div>
+    <div style="flex-shrink:0;width:120px;height:140px;border:2px solid #d1d5db;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f9fafb;">
+      <% if (donor.photo) { %><img src="<%= donor.photo %>" style="width:100%;height:100%;object-fit:cover"><% } else if (donor.image) { %><img src="<%= donor.image %>" style="width:100%;height:100%;object-fit:cover"><% } else { %><span style="font-size:36px;color:#d1d5db"><i class="fas fa-user"></i></span><% } %>
+    </div>
+  </div>
+
+  <!-- Title -->
+  <div class="form-title">রক্তদাতা নিবন্ধন আবেদন কপি</div>
+
+  <!-- Status & IDs -->
+  <div style="display:flex;gap:16px;margin-bottom:12px;flex-wrap:wrap;">
+    <div><span class="info-label" style="font-size:11px;">আবেদন আইডি:</span> <span style="font-weight:700;font-family:monospace"><%= donor.application_id || ('#'+donor.id) %></span></div>
+    <div><span class="info-label" style="font-size:11px;">জমার তারিখ:</span> <span><%= new Date(donor.createdAt).toLocaleDateString('bn-BD') %></span></div>
+    <div><span class="info-label" style="font-size:11px;">স্ট্যাটাস:</span> <span class="status-badge status-pending">বিচারাধীন</span></div>
+    <% if (donor.donor_id) { %><div><span class="info-label" style="font-size:11px;">ডোনার আইডি:</span> <span style="font-weight:700"><%= donor.donor_id %></span></div><% } else { %><div><span class="info-label" style="font-size:11px;">ডোনার আইডি:</span> <span style="color:#9ca3af">অনুমোদনের পর দেওয়া হবে</span></div><% } %>
+    <% if (donor.approval_date) { %><div><span class="info-label" style="font-size:11px;">অনুমোদনের তারিখ:</span> <span><%= donor.approval_date %></span></div><% } else { %><div><span class="info-label" style="font-size:11px;">অনুমোদনের তারিখ:</span> <span style="color:#9ca3af">অনুমোদিত হয়নি</span></div><% } %>
+  </div>
+
+  <!-- Personal Info -->
+  <div class="section-title">ব্যক্তিগত তথ্য</div>
+  <div class="info-grid">
+    <div class="info-row"><span class="info-label">নাম</span><span class="info-value"><%= donor.name %></span></div>
+    <div class="info-row"><span class="info-label">পিতার নাম</span><span class="info-value"><%= donor.father_name || '-' %></span></div>
+    <div class="info-row"><span class="info-label">মাতার নাম</span><span class="info-value"><%= donor.mother_name || '-' %></span></div>
+    <div class="info-row"><span class="info-label">জন্ম তারিখ</span><span class="info-value"><%= donor.date_of_birth || '-' %></span></div>
+    <div class="info-row"><span class="info-label">বয়স</span><span class="info-value"><%= donor.age || '-' %></span></div>
+    <div class="info-row"><span class="info-label">ওজন</span><span class="info-value"><%= donor.weight ? donor.weight+' কেজি' : '-' %></span></div>
+    <div class="info-row"><span class="info-label">লিঙ্গ</span><span class="info-value"><%= {male:'পুরুষ',female:'নারী',other:'অন্যান্য'}[donor.gender] || donor.gender || '-' %></span></div>
+    <div class="info-row"><span class="info-label">রক্তের গ্রুপ</span><span class="info-value"><%= donor.blood_group || donor.bloodGroup || '-' %></span></div>
+  </div>
+
+  <!-- Contact -->
+  <div class="section-title">যোগাযোগ</div>
+  <div class="info-grid">
+    <div class="info-row"><span class="info-label">মোবাইল</span><span class="info-value" dir="ltr"><%= donor.mobile || donor.phone || '-' %></span></div>
+    <div class="info-row"><span class="info-label">ইমেইল</span><span class="info-value"><%= donor.email || '-' %></span></div>
+    <div class="info-row"><span class="info-label">ঠিকানা</span><span class="info-value"><%= donor.address || '-' %></span></div>
+  </div>
+
+  <!-- Blood Donation Info -->
+  <div class="section-title">রক্তদান সংক্রান্ত তথ্য</div>
+  <div class="info-grid">
+    <div class="info-row"><span class="info-label">সর্বশেষ রক্তদান</span><span class="info-value"><%= donor.last_donate_date || donor.lastDonate || 'কখনো দান করেননি' %></span></div>
+    <div class="info-row"><span class="info-label">স্বাস্থ্য সংক্রান্ত তথ্য</span><span class="info-value"><%= donor.medical_conditions || '-' %></span></div>
+    <div class="info-row"><span class="info-label">বার্তা</span><span class="info-value"><%= donor.message || '-' %></span></div>
+  </div>
+
+  <!-- Footer Note -->
+  <div class="footer-note">
+    এটি একটি জমাকৃত আবেদন কপি। চূড়ান্ত অনুমোদন প্রশাসনিক যাচাইয়ের উপর নির্ভরশীল।
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"></script>
+</body>
+</html>

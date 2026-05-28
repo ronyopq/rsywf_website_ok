@@ -1,0 +1,98 @@
+<%- include('partials/header', { currentPage: 'members' }) %>
+
+<section class="relative overflow-hidden bg-gradient-to-br from-emerald-900 via-emerald-700 to-teal-600 py-16 lg:py-24">
+  <div class="absolute inset-0 opacity-10"><div class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full blur-3xl"></div><div class="absolute -bottom-24 -left-24 w-80 h-80 bg-emerald-300 rounded-full blur-3xl"></div></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
+    <div class="inline-flex items-center gap-2 px-5 py-2 bg-white/10 backdrop-blur rounded-full text-sm text-emerald-100 mb-5 border border-white/10"><i class="fas fa-users"></i> আমাদের পরিবার</div>
+    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">আমাদের সদস্য</h1>
+    <p class="text-lg text-emerald-100/80">আমাদের পরিবারের সদস্যগণ</p>
+  </div>
+</section>
+
+<%
+const grads = ['from-emerald-500 to-emerald-600','from-blue-500 to-blue-600','from-purple-500 to-purple-600','from-amber-500 to-orange-600','from-pink-500 to-rose-600','from-teal-500 to-cyan-600','from-indigo-500 to-indigo-600'];
+let hasMembers = false;
+%>
+
+<section class="py-12 lg:py-16">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+<% if (categories && categories.length) { %>
+  <% categories.forEach((cat, ci) => { %>
+    <% const members = grouped[cat]; %>
+    <% if (members && members.length) { %>
+      <% hasMembers = true; %>
+
+      <div id="<%= cat %>" class="mb-12 lg:mb-16 scroll-mt-20">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-9 h-9 bg-emerald-100 rounded-xl flex items-center justify-center"><i class="fas <%= categoryIcons[cat] || 'fa-user' %> text-emerald-600 text-sm"></i></div>
+          <h2 class="text-lg sm:text-xl font-bold text-gray-800"><%= categoryNames[cat] %></h2>
+          <span class="px-2.5 py-0.5 bg-gray-100 text-gray-500 rounded-full text-xs font-medium"><%= members.length %> জন</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <% members.forEach((m, idx) => { %>
+          <a href="/member/<%= m.id %>" class="group block bg-white rounded-2xl shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 border border-gray-100 overflow-hidden no-underline">
+            <div class="flex items-center gap-5 p-5 lg:p-6">
+              <div class="w-24 h-24 lg:w-28 lg:h-28 shrink-0 rounded-2xl overflow-hidden ring-2 ring-emerald-100">
+                <% if (m.image) { %>
+                <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" src="<%= m.image %>" alt="<%= m.name %>">
+                <% } else { %>
+                <div class="w-full h-full bg-gradient-to-br <%= grads[(idx + ci) % grads.length] %> flex items-center justify-center">
+                  <span class="text-3xl lg:text-4xl font-bold text-white"><%= m.name.charAt(0) %></span>
+                </div>
+                <% } %>
+              </div>
+              <div class="flex-1 min-w-0">
+                <h3 class="text-base lg:text-lg font-bold text-gray-800 leading-tight"><%= m.name %></h3>
+                <span class="inline-block mt-1.5 px-3 py-0.5 bg-emerald-50 text-emerald-700 rounded-md text-xs lg:text-sm font-medium"><%= m.role %></span>
+                <% if (m.phone && m.phone !== '—') { %>
+                <div class="mt-2.5 flex items-center gap-1.5 text-xs lg:text-sm text-gray-400">
+                  <i class="fas fa-phone text-emerald-500 text-[10px]"></i>
+                  <span class="dir-ltr text-left"><%= m.phone %></span>
+                </div>
+                <% } %>
+                <% if (m.education && m.education !== '—') { %>
+                <div class="mt-1 flex items-center gap-1.5 text-xs text-gray-400">
+                  <i class="fas fa-graduation-cap text-emerald-500 text-[10px]"></i>
+                  <span><%= m.education %></span>
+                </div>
+                <% } %>
+              </div>
+              <i class="fas fa-chevron-left text-gray-300 group-hover:text-emerald-500 transition-colors text-sm shrink-0"></i>
+            </div>
+          </a>
+          <% }) %>
+        </div>
+
+      </div>
+    <% } %>
+  <% }) %>
+<% } %>
+
+<% if (!hasMembers) { %>
+<div class="text-center py-16">
+  <div class="w-20 h-20 mx-auto bg-gray-100 rounded-full flex items-center justify-center mb-4"><i class="fas fa-users text-gray-300 text-3xl"></i></div>
+  <p class="text-gray-400 text-lg">কোনো সদস্য নেই</p>
+</div>
+<% } %>
+
+  </div>
+</section>
+
+<!-- Join CTA -->
+<section class="py-12 lg:py-16 bg-gradient-to-b from-gray-50 to-white">
+  <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <div class="bg-gradient-to-br from-emerald-600 to-emerald-800 rounded-2xl p-8 lg:p-10 shadow-lg relative overflow-hidden">
+      <div class="absolute inset-0 opacity-10"><div class="absolute -top-16 -right-16 w-48 h-48 bg-white rounded-full blur-3xl"></div></div>
+      <div class="relative">
+        <div class="w-16 h-16 mx-auto bg-white/15 backdrop-blur rounded-2xl flex items-center justify-center mb-4"><i class="fas fa-user-plus text-white text-2xl"></i></div>
+        <h3 class="text-2xl lg:text-3xl font-bold text-white mb-2">আমাদের সাথে যুক্ত হোন</h3>
+        <p class="text-emerald-100/80 mb-6 text-sm lg:text-base">আপনিও হতে পারেন আমাদের পরিবারের অংশ</p>
+        <a href="/member-register" class="inline-flex items-center gap-2 px-6 py-3 bg-white text-emerald-700 font-bold rounded-xl hover:bg-emerald-50 transition-colors shadow-lg text-sm lg:text-base no-underline"><i class="fas fa-arrow-left"></i>নিবন্ধন করুন</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

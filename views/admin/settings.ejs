@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>সেটিংস</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/css/tailwind.css?v=7">
+  <link rel="stylesheet" href="/css/custom.css?v=7">
+  <link rel="stylesheet" href="/css/admin-modern.css?v=1">
+</head>
+<body class="font-bengali bg-gray-50 admin-body">
+<div class="admin-toast" id="adminToast"><%= toastMsg || '' %></div>
+
+<%- include('../partials/admin-topbar', { pageTitle: 'সেটিংস', sessionUser: user }) %>
+
+<div class="admin-layout">
+  <%- include('../partials/admin-sidebar', { currentPage: 'settings' }) %>
+
+  <main class="admin-content">
+    <div class="admin-page-header flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+      <h1 class="text-xl lg:text-2xl font-bold text-gray-800"><i class="fas fa-gear ml-3 text-emerald-600"></i>সাইট সেটিংস</h1>
+    </div>
+
+    <%
+      const tabs = [
+        { id: 'general', label: 'সাধারণ', icon: 'fa-globe' },
+        { id: 'social', label: 'সামাজিক মাধ্যম', icon: 'fa-share-nodes' },
+        { id: 'homepage', label: 'হোমপেজ', icon: 'fa-house' },
+        { id: 'footer', label: 'ফুটার', icon: 'fa-shoe-prints' },
+        { id: 'seo', label: 'SEO', icon: 'fa-magnifying-glass' }
+      ];
+    %>
+
+    <!-- Tabs -->
+    <div class="flex flex-wrap gap-1 mb-6 bg-white rounded-2xl shadow-sm border border-gray-100 p-1.5">
+      <% tabs.forEach(t => { %>
+      <a href="/admin/settings?tab=<%= t.id %>" class="px-4 py-2.5 rounded-xl text-sm font-medium transition-all no-underline <%= activeTab === t.id ? 'bg-emerald-600 text-white shadow-md' : 'text-gray-600 hover:bg-gray-100' %>">
+        <i class="fas <%= t.icon %> ml-1.5"></i><%= t.label %>
+      </a>
+      <% }) %>
+    </div>
+
+    <!-- General Settings -->
+    <% if (activeTab === 'general') { %>
+    <div class="admin-form-card bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
+      <h2 class="text-lg font-bold text-emerald-700 mb-5"><i class="fas fa-globe ml-2"></i>সাধারণ সেটিংস</h2>
+      <form action="/admin/settings?tab=general" method="POST">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">প্রতিষ্ঠানের নাম (সংক্ষিপ্ত)</label><input type="text" name="orgName" value="<%= settings.orgName %>" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">প্রতিষ্ঠানের নাম (পূর্ণ)</label><input type="text" name="orgFullName" value="<%= settings.orgFullName || '' %>" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">স্লোগান</label><input type="text" name="tagline" value="<%= settings.tagline %>" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">ইমেইল</label><input type="email" name="email" value="<%= settings.email %>" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">ফোন</label><input type="text" name="phone" value="<%= settings.phone %>" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700 mb-1.5">ঠিকানা</label><input type="text" name="address" value="<%= settings.address %>" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700 mb-1.5">হিরো শিরোনাম</label><input type="text" name="heroTitle" value="<%= settings.heroTitle %>" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700 mb-1.5">হিরো সাবটাইটেল</label><input type="text" name="heroSubtitle" value="<%= settings.heroSubtitle %>" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700 mb-1.5">আমাদের সম্পর্কে শিরোনাম</label><input type="text" name="aboutTitle" value="<%= settings.aboutTitle %>" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700 mb-1.5">আমাদের সম্পর্কে বর্ণনা</label><textarea name="aboutText" rows="4" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"><%= settings.aboutText %></textarea></div>
+          <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700 mb-1.5">এডমিন ইমেইল (নোটিফিকেশনের জন্য)</label><input type="email" name="adminEmail" value="<%= settings.adminEmail %>" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div class="flex items-end pb-3">
+            <label class="flex items-center gap-3 cursor-pointer">
+              <input type="hidden" name="emailNotifications" value="off">
+              <input type="checkbox" name="emailNotifications" <%= settings.emailNotifications ? 'checked' : '' %> class="w-5 h-5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500">
+              <span class="text-sm font-medium text-gray-700">ইমেইল নোটিফিকেশন সক্রিয়</span>
+            </label>
+          </div>
+        </div>
+        <div class="mt-6">
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl text-sm font-medium transition-colors"><i class="fas fa-save ml-2"></i>সংরক্ষণ</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Logo -->
+    <div class="admin-form-card bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
+      <h2 class="text-lg font-bold text-emerald-700 mb-5"><i class="fas fa-image ml-2"></i>লোগো</h2>
+      <form action="/admin/settings/logo" method="POST" enctype="multipart/form-data">
+        <div class="flex items-center gap-4">
+          <% if (settings.logo) { %>
+          <img src="<%= settings.logo %>" class="h-16 w-auto border border-gray-200 rounded-lg p-1">
+          <% } else { %>
+          <div class="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center text-gray-400"><i class="fas fa-image text-2xl"></i></div>
+          <% } %>
+          <div class="flex-1">
+            <input type="file" name="logo" accept="image/*" class="block w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-medium file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
+            <p class="text-xs text-gray-400 mt-1">PNG, JPG, WebP (সর্বোচ্চ ২এমবি)</p>
+          </div>
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-colors shrink-0"><i class="fas fa-upload ml-2"></i>আপলোড</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Password -->
+    <div class="admin-form-card bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <h2 class="text-lg font-bold text-emerald-700 mb-5"><i class="fas fa-key ml-2"></i>পাসওয়ার্ড পরিবর্তন</h2>
+      <form action="/admin/change-password" method="POST">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">বর্তমান পাসওয়ার্ড</label><input type="password" name="currentPassword" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">নতুন পাসওয়ার্ড</label><input type="password" name="newPassword" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div class="flex items-end">
+            <button type="submit" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-5 py-2.5 rounded-xl text-sm font-medium transition-colors"><i class="fas fa-key ml-2"></i>পরিবর্তন করুন</button>
+          </div>
+        </div>
+      </form>
+    </div>
+    <% } %>
+
+    <!-- Social Media -->
+    <% if (activeTab === 'social') { %>
+    <div class="admin-form-card bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <h2 class="text-lg font-bold text-emerald-700 mb-5"><i class="fas fa-share-nodes ml-2"></i>সামাজিক মাধ্যম লিংক</h2>
+      <p class="text-sm text-gray-500 mb-6">আপনার প্রতিষ্ঠানের সামাজিক মাধ্যম প্রোফাইলের লিংক দিন। ফুটার ও কন্টাক্ট পেইজে এগুলি প্রদর্শিত হবে।</p>
+      <form action="/admin/settings?tab=social" method="POST">
+        <div class="space-y-4">
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5"><i class="fab fa-facebook text-blue-600 ml-1"></i>Facebook</label><input type="url" name="facebook" value="<%= settings.social?.facebook || '' %>" placeholder="https://facebook.com/yourpage" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5"><i class="fab fa-youtube text-red-600 ml-1"></i>YouTube</label><input type="url" name="youtube" value="<%= settings.social?.youtube || '' %>" placeholder="https://youtube.com/@yourchannel" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5"><i class="fab fa-twitter text-sky-500 ml-1"></i>Twitter / X</label><input type="url" name="twitter" value="<%= settings.social?.twitter || '' %>" placeholder="https://twitter.com/yourprofile" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5"><i class="fab fa-instagram text-pink-600 ml-1"></i>Instagram</label><input type="url" name="instagram" value="<%= settings.social?.instagram || '' %>" placeholder="https://instagram.com/yourprofile" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5"><i class="fab fa-linkedin text-blue-800 ml-1"></i>LinkedIn</label><input type="url" name="linkedin" value="<%= settings.social?.linkedin || '' %>" placeholder="https://linkedin.com/company/yourpage" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+        </div>
+        <div class="mt-6">
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl text-sm font-medium transition-colors"><i class="fas fa-save ml-2"></i>সংরক্ষণ</button>
+        </div>
+      </form>
+    </div>
+    <% } %>
+
+    <!-- Homepage Sections -->
+    <% if (activeTab === 'homepage') { %>
+    <%
+      const hs = settings.homepageSections || {};
+      const sectionLabels = {
+        hero: { label: 'হিরো স্লাইডার', icon: 'fa-image', desc: 'হোমপেজের শীর্ষে স্লাইডার/ব্যানার' },
+        stats: { label: 'স্ট্যাটস', icon: 'fa-chart-simple', desc: 'সদস্য ও প্রকল্পের সংখ্যা' },
+        about: { label: 'আমাদের সম্পর্কে', icon: 'fa-circle-info', desc: 'সংক্ষিপ্ত পরিচিতি' },
+        projects: { label: 'প্রকল্প', icon: 'fa-list-check', desc: 'সর্বশেষ প্রকল্প' },
+        speeches: { label: 'বাণী', icon: 'fa-quote-right', desc: 'নেতৃত্বের বাণী' },
+        events: { label: 'ইভেন্ট', icon: 'fa-calendar-days', desc: 'আসন্ন ইভেন্ট (যদি থাকে)' },
+        news: { label: 'নিউজ', icon: 'fa-newspaper', desc: 'সর্বশেষ সংবাদ (যদি থাকে)' },
+        notices: { label: 'নোটিশ', icon: 'fa-envelope-open-text', desc: 'সাম্প্রতিক নোটিশ (যদি থাকে)' },
+        cta: { label: 'CTA / যোগদান', icon: 'fa-hand-holding-heart', desc: 'স্বেচ্ছাসেবক হোন / রক্তদান করুন সেকশন' }
+      };
+      const sorted = Object.entries(hs).sort((a, b) => (a[1].order || 0) - (b[1].order || 0));
+    %>
+    <div class="admin-form-card bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <h2 class="text-lg font-bold text-emerald-700 mb-5"><i class="fas fa-house ml-2"></i>হোমপেজ সেকশন কন্ট্রোল</h2>
+      <p class="text-sm text-gray-500 mb-6">কোন সেকশন হোমপেজে দেখাবে এবং কোন ক্রমে দেখাবে তা নির্ধারণ করুন।</p>
+      <form action="/admin/settings?tab=homepage" method="POST">
+        <div class="space-y-3">
+          <% sorted.forEach(([key, val]) => { const info = sectionLabels[key] || { label: key, icon: 'fa-question', desc: '' }; %>
+          <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-xl border border-gray-100">
+            <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-emerald-600 shadow-sm shrink-0"><i class="fas <%= info.icon %>"></i></div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <label class="text-sm font-semibold text-gray-800"><%= info.label %></label>
+                <input type="number" name="homepageSections[<%= key %>][order]" value="<%= val.order || 0 %>" min="0" max="99" class="w-14 px-2 py-1 text-xs border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none text-center">
+                <span class="text-[10px] text-gray-400">ক্রম</span>
+              </div>
+              <p class="text-xs text-gray-400 mt-0.5"><%= info.desc %></p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0" onclick="toggleHomepageSection(this)">
+              <input type="hidden" name="homepageSections[<%= key %>][enabled]" value="off">
+              <input type="checkbox" name="homepageSections[<%= key %>][enabled]" <%= val.enabled !== false ? 'checked' : '' %> style="display:none">
+              <div class="toggle-track w-10 h-5 rounded-full relative transition-colors duration-200 <%= val.enabled !== false ? 'bg-emerald-600' : 'bg-gray-300' %>">
+                <div class="toggle-thumb absolute top-[2px] start-[2px] w-4 h-4 bg-white border border-gray-300 rounded-full transition-all duration-200 <%= val.enabled !== false ? 'translate-x-full' : '' %>"></div>
+              </div>
+              <span class="toggle-label ms-2 text-xs <%= val.enabled !== false ? 'text-emerald-600 font-medium' : 'text-gray-400' %>"><%= val.enabled !== false ? 'সক্রিয়' : 'নিষ্ক্রিয়' %></span>
+            </label>
+          </div>
+          <% }) %>
+        </div>
+        <div class="mt-6">
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl text-sm font-medium transition-colors"><i class="fas fa-save ml-2"></i>সংরক্ষণ</button>
+        </div>
+      </form>
+    </div>
+    <% } %>
+
+    <!-- Footer Settings -->
+    <% if (activeTab === 'footer') { %>
+    <div class="admin-form-card bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <h2 class="text-lg font-bold text-emerald-700 mb-5"><i class="fas fa-shoe-prints ml-2"></i>ফুটার সেটিংস</h2>
+      <form action="/admin/settings?tab=footer" method="POST">
+        <div class="space-y-5">
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">ক্রেডিট টেক্সট</label><input type="text" name="footerCredit" value="<%= settings.footer?.creditText || '' %>" placeholder="Made with ❤️ by Rony Siddiqi" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div class="flex items-center gap-3">
+            <input type="hidden" name="footerShowSocial" value="off">
+            <input type="checkbox" name="footerShowSocial" <%= settings.footer?.showSocial !== false ? 'checked' : '' %> class="w-5 h-5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500">
+            <label class="text-sm font-medium text-gray-700">সামাজিক মাধ্যম আইকন দেখান</label>
+          </div>
+          <div class="flex items-center gap-3">
+            <input type="hidden" name="footerShowContact" value="off">
+            <input type="checkbox" name="footerShowContact" <%= settings.footer?.showContact !== false ? 'checked' : '' %> class="w-5 h-5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500">
+            <label class="text-sm font-medium text-gray-700">যোগাযোগের তথ্য দেখান</label>
+          </div>
+        </div>
+        <div class="mt-6">
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl text-sm font-medium transition-colors"><i class="fas fa-save ml-2"></i>সংরক্ষণ</button>
+        </div>
+      </form>
+    </div>
+    <% } %>
+
+    <!-- SEO & Maintenance -->
+    <% if (activeTab === 'seo') { %>
+    <div class="admin-form-card bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
+      <h2 class="text-lg font-bold text-emerald-700 mb-5"><i class="fas fa-magnifying-glass ml-2"></i>SEO সেটিংস</h2>
+      <form action="/admin/settings?tab=seo" method="POST">
+        <div class="space-y-4">
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">মেটা ডেসক্রিপশন (ডিফল্ট)</label><textarea name="metaDescription" rows="3" placeholder="সার্চ ইঞ্জিনে সাইটের বর্ণনা" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"><%= settings.seo?.metaDescription || '' %></textarea></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">মেটা কিওয়ার্ডস</label><input type="text" name="metaKeywords" value="<%= settings.seo?.metaKeywords || '' %>" placeholder="এনজিও, সমাজসেবা, বাংলাদেশ, স্বেচ্ছাসেবক" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">Google Analytics ID</label><input type="text" name="googleAnalyticsId" value="<%= settings.seo?.googleAnalyticsId || '' %>" placeholder="G-XXXXXXXXXX" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+        </div>
+        <div class="mt-6">
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl text-sm font-medium transition-colors"><i class="fas fa-save ml-2"></i>সংরক্ষণ</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="admin-form-card bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <h2 class="text-lg font-bold text-emerald-700 mb-5"><i class="fas fa-wrench ml-2"></i>মেইনটেন্যান্স মোড</h2>
+      <form action="/admin/settings?tab=seo" method="POST">
+        <div class="space-y-4">
+          <div class="flex items-center gap-3">
+            <input type="hidden" name="maintenanceEnabled" value="off">
+            <input type="checkbox" name="maintenanceEnabled" <%= settings.maintenance?.enabled ? 'checked' : '' %> class="w-5 h-5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500">
+            <label class="text-sm font-medium text-gray-700">মেইনটেন্যান্স মোড সক্রিয় করুন</label>
+          </div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">মেইনটেন্যান্স বার্তা</label><input type="text" name="maintenanceMessage" value="<%= settings.maintenance?.message || 'সাইটটি আপডেট করা হচ্ছে...' %>" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+        </div>
+        <div class="mt-6">
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl text-sm font-medium transition-colors"><i class="fas fa-save ml-2"></i>সংরক্ষণ</button>
+        </div>
+      </form>
+    </div>
+    <% } %>
+
+  </main>
+</div>
+
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <div class="text-5xl mb-3">⚠️</div>
+    <h3 class="text-lg font-bold text-gray-800 mb-2">নিশ্চিত করুন</h3>
+    <p class="text-gray-500 text-sm mb-6" id="confirmMsg">আপনি কি নিশ্চিত?</p>
+    <div class="flex gap-3 justify-center">
+      <button class="bg-red-500 hover:bg-red-600 text-white px-6 py-2.5 rounded-xl text-sm font-medium transition-colors" id="confirmYes">হ্যাঁ</button>
+      <button class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2.5 rounded-xl text-sm font-medium transition-colors" id="confirmNo">বাতিল</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/admin.js?v=7"></script>
+<script src="/js/admin-modern.js?v=1"></script>
+<script>
+const toast = document.getElementById('adminToast');
+if (toast && toast.textContent.trim()) { toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 4000); }
+
+function toggleHomepageSection(label) {
+  const cb = label.querySelector('input[type="checkbox"]');
+  if (!cb) return;
+  cb.checked = !cb.checked;
+  const track = label.querySelector('.toggle-track');
+  const thumb = label.querySelector('.toggle-thumb');
+  const lbl = label.querySelector('.toggle-label');
+  if (cb.checked) {
+    track.classList.remove('bg-gray-300');
+    track.classList.add('bg-emerald-600');
+    thumb.classList.add('translate-x-full');
+    lbl.classList.remove('text-gray-400');
+    lbl.classList.add('text-emerald-600', 'font-medium');
+    lbl.textContent = 'সক্রিয়';
+  } else {
+    track.classList.remove('bg-emerald-600');
+    track.classList.add('bg-gray-300');
+    thumb.classList.remove('translate-x-full');
+    lbl.classList.remove('text-emerald-600', 'font-medium');
+    lbl.classList.add('text-gray-400');
+    lbl.textContent = 'নিষ্ক্রিয়';
+  }
+}
+</script>
+</body>
+</html>

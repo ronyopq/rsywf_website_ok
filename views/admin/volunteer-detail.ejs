@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>স্বেচ্ছাসেবক বিবরণ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/css/tailwind.css">
+  <link rel="stylesheet" href="/css/custom.css?v=7">
+  <link rel="stylesheet" href="/css/admin-modern.css?v=1">
+</head>
+<body class="font-bengali bg-gray-50 admin-body">
+<div class="admin-toast" id="adminToast"><%= toastMsg || '' %></div>
+
+<%- include('../partials/admin-topbar', { pageTitle: 'স্বেচ্ছাসেবক বিবরণ', sessionUser: user }) %>
+
+<div class="admin-layout">
+  <%- include('../partials/admin-sidebar', { currentPage: 'volunteer-detail' }) %>
+
+  <main class="admin-content">
+    <div class="admin-page-header flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+      <div>
+        <a href="/admin/volunteers" class="text-sm text-emerald-600 hover:text-emerald-700 no-underline mb-1 inline-block"><i class="fas fa-arrow-right ml-1"></i>ভলেন্টিয়া তালিকা</a>
+        <h1 class="text-xl lg:text-2xl font-bold text-gray-800"><%= volunteer.name %></h1>
+      </div>
+      <div class="flex gap-2 flex-wrap">
+        <a href="/admin/volunteers/<%= volunteer.id %>/edit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-sm font-medium transition-colors no-underline"><i class="fas fa-edit ml-2"></i>এডিট</a>
+        <a href="/admin/volunteers/<%= volunteer.id %>/print" target="_blank" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors border border-gray-200 no-underline"><i class="fas fa-eye ml-2"></i>প্রিভিউ</a>
+        <button onclick="window.open('/admin/volunteers/<%= volunteer.id %>/print','_blank');setTimeout(function(){window.open('','_blank').print()},500)" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors border border-gray-200 cursor-pointer"><i class="fas fa-print ml-2"></i>প্রিন্ট</button>
+        <a href="/admin/volunteers/<%= volunteer.id %>/pdf" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-sm font-medium transition-colors no-underline"><i class="fas fa-file-pdf ml-2"></i>ডাউনলোড PDF</a>
+        <a href="/admin/volunteers/<%= volunteer.id %>/id-card" target="_blank" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2.5 rounded-xl text-sm font-medium transition-colors no-underline"><i class="fas fa-id-card ml-2"></i>আইডি কার্ড</a>
+      </div>
+    </div>
+
+    <!-- Status Banner -->
+    <div class="mb-6 p-4 rounded-xl text-sm font-medium flex items-center gap-3 <%= volunteer.status === 'approved' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : volunteer.status === 'rejected' ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-amber-50 text-amber-700 border border-amber-200' %>">
+      <i class="fas <%= volunteer.status === 'approved' ? 'fa-check-circle' : volunteer.status === 'rejected' ? 'fa-times-circle' : 'fa-clock' %>"></i>
+      <span><%= volunteer.status === 'approved' ? 'অনুমোদিত' : volunteer.status === 'rejected' ? 'বাতিল' : 'বিচারাধীন' %></span>
+      <% if (volunteer.volunteer_id) { %><span class="ml-auto text-xs">ভলেন্টিয়া আইডি: <strong><%= volunteer.volunteer_id %></strong></span><% } %>
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-6">
+      <!-- Volunteer Info -->
+      <div class="lg:col-span-2 space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          <h2 class="text-base font-bold text-gray-800 mb-4 flex items-center gap-2"><i class="fas fa-user text-emerald-500"></i>স্বেচ্ছাসেবক তথ্য</h2>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div><p class="text-xs text-gray-400 mb-0.5">নাম</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.name %></p></div>
+            <div><p class="text-xs text-gray-400 mb-0.5">আবেদন আইডি</p><p class="text-sm font-semibold text-gray-700 font-mono"><%= volunteer.application_id || '#'+volunteer.id %></p></div>
+            <div><p class="text-xs text-gray-400 mb-0.5">মোবাইল</p><p class="text-sm font-semibold text-gray-700" dir="ltr"><%= volunteer.mobile || volunteer.phone || '-' %></p></div>
+            <div><p class="text-xs text-gray-400 mb-0.5">ইমেইল</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.email || '-' %></p></div>
+            <div><p class="text-xs text-gray-400 mb-0.5">পিতার নাম</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.father_name || '-' %></p></div>
+            <div><p class="text-xs text-gray-400 mb-0.5">মাতার নাম</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.mother_name || '-' %></p></div>
+            <div><p class="text-xs text-gray-400 mb-0.5">জন্ম তারিখ</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.date_of_birth || '-' %></p></div>
+            <div><p class="text-xs text-gray-400 mb-0.5">লিঙ্গ</p><p class="text-sm font-semibold text-gray-700"><%= {male:'পুরুষ',female:'নারী',other:'অন্যান্য'}[volunteer.gender] || volunteer.gender || '-' %></p></div>
+            <div><p class="text-xs text-gray-400 mb-0.5">রক্তের গ্রুপ</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.blood_group || '-' %></p></div>
+            <div><p class="text-xs text-gray-400 mb-0.5">এনআইডি/জন্ম সনদ</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.nid_or_birth_certificate || '-' %></p></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          <h2 class="text-base font-bold text-gray-800 mb-4 flex items-center gap-2"><i class="fas fa-location-dot text-emerald-500"></i>ঠিকানা</h2>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div><p class="text-xs text-gray-400 mb-0.5">বর্তমান ঠিকানা</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.present_address || volunteer.address || '-' %></p></div>
+            <div><p class="text-xs text-gray-400 mb-0.5">স্থায়ী ঠিকানা</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.permanent_address || '-' %></p></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          <h2 class="text-base font-bold text-gray-800 mb-4 flex items-center gap-2"><i class="fas fa-graduation-cap text-emerald-500"></i>শিক্ষা ও পেশা</h2>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div><p class="text-xs text-gray-400 mb-0.5">শিক্ষাগত যোগ্যতা</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.education || '-' %></p></div>
+            <div><p class="text-xs text-gray-400 mb-0.5">পেশা</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.occupation || volunteer.profession || '-' %></p></div>
+            <div><p class="text-xs text-gray-400 mb-0.5">দক্ষতা</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.skills || '-' %></p></div>
+            <div><p class="text-xs text-gray-400 mb-0.5">আগ্রহের কাজের ক্ষেত্র</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.interested_work_area || '-' %></p></div>
+          </div>
+        </div>
+
+        <% if (volunteer.emergency_contact_name || volunteer.emergency_contact_mobile) { %>
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          <h2 class="text-base font-bold text-gray-800 mb-4 flex items-center gap-2"><i class="fas fa-phone-plus text-amber-500"></i>জরুরি যোগাযোগ</h2>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div><p class="text-xs text-gray-400 mb-0.5">নাম</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.emergency_contact_name || '-' %></p></div>
+            <div><p class="text-xs text-gray-400 mb-0.5">মোবাইল</p><p class="text-sm font-semibold text-gray-700" dir="ltr"><%= volunteer.emergency_contact_mobile || '-' %></p></div>
+          </div>
+        </div>
+        <% } %>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          <h2 class="text-base font-bold text-gray-800 mb-4 flex items-center gap-2"><i class="fas fa-clock text-gray-400"></i>টাইমলাইন</h2>
+          <div class="space-y-3">
+            <div class="flex items-center gap-3 text-sm"><span class="w-32 text-xs text-gray-400">জমা দেওয়া</span><span class="text-gray-700"><%= new Date(volunteer.createdAt).toLocaleDateString('bn-BD') %> <%= new Date(volunteer.createdAt).toLocaleTimeString('bn-BD') %></span></div>
+            <% if (volunteer.approval_date) { %><div class="flex items-center gap-3 text-sm"><span class="w-32 text-xs text-gray-400">অনুমোদিত</span><span class="text-gray-700"><%= volunteer.approval_date %></span></div><% } %>
+            <% if (volunteer.joining_date) { %><div class="flex items-center gap-3 text-sm"><span class="w-32 text-xs text-gray-400">যোগদান</span><span class="text-gray-700"><%= volunteer.joining_date %></span></div><% } %>
+            <% if (volunteer.approved_by) { %><div class="flex items-center gap-3 text-sm"><span class="w-32 text-xs text-gray-400">অনুমোদনকারী</span><span class="text-gray-700"><%= volunteer.approved_by %></span></div><% } %>
+            <% if (volunteer.rejected_by) { %><div class="flex items-center gap-3 text-sm"><span class="w-32 text-xs text-gray-400">বাতিলকারী</span><span class="text-gray-700"><%= volunteer.rejected_by %></span></div><% } %>
+            <% if (volunteer.updated_at) { %><div class="flex items-center gap-3 text-sm"><span class="w-32 text-xs text-gray-400">সর্বশেষ হালনাগাদ</span><span class="text-gray-700"><%= new Date(volunteer.updated_at).toLocaleDateString('bn-BD') %></span></div><% } %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar Actions -->
+      <div class="space-y-6">
+        <!-- Photo -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          <h2 class="text-base font-bold text-gray-800 mb-4 flex items-center gap-2"><i class="fas fa-camera text-emerald-500"></i>ছবি</h2>
+          <div class="w-full aspect-[3/4] rounded-xl overflow-hidden bg-gray-100">
+            <% if (volunteer.photo) { %><img src="<%= volunteer.photo %>" class="w-full h-full object-cover"><% } else if (volunteer.image) { %><img src="<%= volunteer.image %>" class="w-full h-full object-cover"><% } else { %><div class="w-full h-full flex items-center justify-center text-gray-300 text-6xl"><i class="fas fa-user"></i></div><% } %>
+          </div>
+        </div>
+
+        <% if (volunteer.status === 'pending') { %>
+        <!-- Approve Form -->
+        <div class="bg-white rounded-2xl shadow-sm border border-emerald-200 p-6">
+          <h2 class="text-base font-bold text-emerald-700 mb-4 flex items-center gap-2"><i class="fas fa-check-circle"></i>অনুমোদন</h2>
+          <form action="/admin/volunteers/<%= volunteer.id %>/approve" method="POST" class="space-y-4">
+            <div>
+              <label class="block text-gray-700 font-semibold mb-1.5 text-xs">ভলেন্টিয়া আইডি <span class="text-red-500">*</span></label>
+              <input type="text" name="volunteer_id" required class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:border-emerald-400 focus:ring-3 focus:ring-emerald-100 outline-none text-sm bg-gray-50/50" placeholder="যেমন: RSYWF-VOL-001">
+            </div>
+            <div>
+              <label class="block text-gray-700 font-semibold mb-1.5 text-xs">অনুমোদনের তারিখ <span class="text-red-500">*</span></label>
+              <input type="date" name="approval_date" required value="<%= new Date().toISOString().split('T')[0] %>" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:border-emerald-400 focus:ring-3 focus:ring-emerald-100 outline-none text-sm bg-gray-50/50">
+            </div>
+            <div>
+              <label class="block text-gray-700 font-semibold mb-1.5 text-xs">যোগদানের তারিখ</label>
+              <input type="date" name="joining_date" value="<%= new Date().toISOString().split('T')[0] %>" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:border-emerald-400 focus:ring-3 focus:ring-emerald-100 outline-none text-sm bg-gray-50/50">
+            </div>
+            <div>
+              <label class="block text-gray-700 font-semibold mb-1.5 text-xs">প্রশাসনিক নোট</label>
+              <textarea name="admin_note" rows="2" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:border-emerald-400 focus:ring-3 focus:ring-emerald-100 outline-none text-sm bg-gray-50/50 resize-none"></textarea>
+            </div>
+            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 rounded-xl text-sm font-bold transition-colors cursor-pointer"><i class="fas fa-check ml-1"></i>অনুমোদন করুন</button>
+          </form>
+        </div>
+
+        <!-- Reject Form -->
+        <div class="bg-white rounded-2xl shadow-sm border border-red-200 p-6">
+          <h2 class="text-base font-bold text-red-600 mb-4 flex items-center gap-2"><i class="fas fa-times-circle"></i>বাতিল</h2>
+          <form action="/admin/volunteers/<%= volunteer.id %>/reject" method="POST" class="space-y-4">
+            <div>
+              <label class="block text-gray-700 font-semibold mb-1.5 text-xs">কারণ (ঐচ্ছিক)</label>
+              <textarea name="admin_note" rows="2" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:border-red-400 focus:ring-3 focus:ring-red-100 outline-none text-sm bg-gray-50/50 resize-none" placeholder="বাতিলের কারণ লিখুন..."></textarea>
+            </div>
+            <button type="submit" class="w-full bg-red-500 hover:bg-red-600 text-white px-4 py-3 rounded-xl text-sm font-bold transition-colors cursor-pointer" onclick="return confirm('আপনি কি নিশ্চিত?')"><i class="fas fa-times ml-1"></i>বাতিল করুন</button>
+          </form>
+        </div>
+        <% } else if (volunteer.status === 'approved') { %>
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          <div class="text-center py-4">
+            <i class="fas fa-check-circle text-emerald-500 text-4xl mb-3"></i>
+            <p class="text-sm font-bold text-emerald-700">অনুমোদিত</p>
+            <p class="text-xs text-gray-400 mt-1">ভলেন্টিয়া আইডি: <%= volunteer.volunteer_id %></p>
+            <a href="/admin/volunteers/<%= volunteer.id %>/print" target="_blank" class="inline-flex items-center gap-2 mt-4 px-4 py-2 bg-emerald-100 text-emerald-700 rounded-xl text-sm font-medium no-underline hover:bg-emerald-200 transition-colors"><i class="fas fa-eye"></i> ফর্ম প্রিভিউ</a>
+            <a href="/admin/volunteers/<%= volunteer.id %>/pdf" class="inline-flex items-center gap-2 mt-4 px-4 py-2 bg-emerald-600 text-white rounded-xl text-sm font-medium no-underline hover:bg-emerald-700 transition-colors"><i class="fas fa-file-pdf"></i> PDF ডাউনলোড</a>
+            <a href="/admin/volunteers/<%= volunteer.id %>/id-card" target="_blank" class="inline-flex items-center gap-2 mt-4 px-4 py-2 bg-amber-600 text-white rounded-xl text-sm font-medium no-underline hover:bg-amber-700 transition-colors"><i class="fas fa-id-card"></i> আইডি কার্ড</a>
+          </div>
+          <form action="/admin/volunteers/<%= volunteer.id %>/reject" method="POST" class="mt-3 pt-3 border-t border-gray-100">
+            <textarea name="admin_note" rows="2" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:border-red-400 text-sm bg-gray-50/50 resize-none mb-3" placeholder="বাতিলের কারণ লিখুন..."></textarea>
+            <button type="submit" class="w-full bg-red-50 hover:bg-red-100 text-red-600 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer" onclick="return confirm('আপনি কি নিশ্চিত?')"><i class="fas fa-times ml-1"></i>অনুমোদন বাতিল করুন</button>
+          </form>
+        </div>
+        <% } else { %>
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          <div class="text-center py-4">
+            <i class="fas fa-times-circle text-red-500 text-4xl mb-3"></i>
+            <p class="text-sm font-bold text-red-700">বাতিল করা হয়েছে</p>
+            <% if (volunteer.admin_note) { %><p class="text-xs text-gray-500 mt-2">কারণ: <%= volunteer.admin_note %></p><% } %>
+            <form action="/admin/volunteers/<%= volunteer.id %>/approve" method="POST" class="mt-4">
+              <input type="hidden" name="volunteer_id" value="<%= volunteer.volunteer_id || '' %>">
+              <input type="hidden" name="approval_date" value="<%= new Date().toISOString().split('T')[0] %>">
+              <button type="submit" class="w-full bg-emerald-100 hover:bg-emerald-200 text-emerald-700 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer"><i class="fas fa-undo ml-1"></i>পুনরায় অনুমোদন</button>
+            </form>
+          </div>
+        </div>
+        <% } %>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <div class="text-5xl mb-3">⚠️</div>
+    <h3 class="text-lg font-bold text-gray-800 mb-2">নিশ্চিত করুন</h3>
+    <p class="text-gray-500 text-sm mb-6" id="confirmMsg">আপনি কি নিশ্চিত?</p>
+    <div class="flex gap-3 justify-center">
+      <button class="bg-red-500 hover:bg-red-600 text-white px-6 py-2.5 rounded-xl text-sm font-medium transition-colors" id="confirmYes">হ্যাঁ</button>
+      <button class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2.5 rounded-xl text-sm font-medium transition-colors" id="confirmNo">বাতিল</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/admin.js?v=7"></script>
+<script src="/js/admin-modern.js?v=1"></script>
+<script>
+const toast = document.getElementById('adminToast');
+if (toast && toast.textContent.trim()) { toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 4000); }
+</script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<%- include('partials/header', { currentPage: 'contact' }) %>
+
+<section class="relative overflow-hidden bg-gradient-to-br from-emerald-900 via-emerald-700 to-teal-600 py-16 lg:py-24">
+  <div class="absolute inset-0 opacity-10"><div class="absolute top-16 left-16 w-64 h-64 bg-white rounded-full blur-3xl"></div><div class="absolute bottom-16 right-16 w-48 h-48 bg-emerald-300 rounded-full blur-3xl"></div></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
+    <div class="inline-flex items-center gap-2 px-5 py-2 bg-white/10 backdrop-blur rounded-full text-sm text-emerald-100 mb-5"><i class="fas fa-phone"></i> যোগাযোগ</div>
+    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">আমাদের সাথে যোগাযোগ করুন</h1>
+    <p class="text-lg text-emerald-100/80">আমরা সবসময় আপনার জন্য প্রস্তুত</p>
+  </div>
+</section>
+
+<!-- Quick Info Cards -->
+<section class="relative -mt-12 z-10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl shadow-lg p-5 text-center hover:shadow-xl hover:-translate-y-1 transition-all border border-gray-50">
+        <div class="w-12 h-12 mx-auto bg-emerald-100 rounded-xl flex items-center justify-center mb-3"><i class="fas fa-phone text-emerald-600 text-lg"></i></div>
+        <p class="text-xs text-gray-400">হটলাইন</p>
+        <h3 class="text-lg font-bold text-gray-800 mt-1"><%= settings.hotline %></h3>
+      </div>
+      <div class="bg-white rounded-2xl shadow-lg p-5 text-center hover:shadow-xl hover:-translate-y-1 transition-all border border-gray-50">
+        <div class="w-12 h-12 mx-auto bg-orange-100 rounded-xl flex items-center justify-center mb-3"><i class="fas fa-envelope text-orange-600 text-lg"></i></div>
+        <p class="text-xs text-gray-400">ইমেইল</p>
+        <h3 class="text-lg font-bold text-gray-800 mt-1"><%= settings.email %></h3>
+      </div>
+      <div class="bg-white rounded-2xl shadow-lg p-5 text-center hover:shadow-xl hover:-translate-y-1 transition-all border border-gray-50">
+        <div class="w-12 h-12 mx-auto bg-purple-100 rounded-xl flex items-center justify-center mb-3"><i class="fas fa-location-dot text-purple-600 text-lg"></i></div>
+        <p class="text-xs text-gray-400">ঠিকানা</p>
+        <h3 class="text-base font-bold text-gray-800 mt-1">রাজগঞ্জ, বেগমগঞ্জ, নোয়াখালী</h3>
+      </div>
+      <div class="bg-white rounded-2xl shadow-lg p-5 text-center hover:shadow-xl hover:-translate-y-1 transition-all border border-gray-50">
+        <div class="w-12 h-12 mx-auto bg-blue-100 rounded-xl flex items-center justify-center mb-3"><i class="fas fa-certificate text-blue-600 text-lg"></i></div>
+        <p class="text-xs text-gray-400">নিবন্ধন</p>
+        <h3 class="text-base font-bold text-gray-800 mt-1"><%= settings.regNo %></h3>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Main Contact Section -->
+<section class="py-16 lg:py-24">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
+      <!-- Form -->
+      <div>
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center"><i class="fas fa-paper-plane text-emerald-600"></i></div>
+          <h2 class="text-2xl font-bold text-gray-800">বার্তা পাঠান</h2>
+        </div>
+        <form action="/contact" method="POST" class="space-y-5">
+          <div>
+            <label class="block text-gray-700 font-medium text-sm mb-1.5">আপনার নাম *</label>
+            <input type="text" name="name" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition-all text-base bg-gray-50">
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium text-sm mb-1.5">ইমেইল *</label>
+            <input type="email" name="email" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition-all text-base bg-gray-50">
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium text-sm mb-1.5">ফোন</label>
+            <input type="text" name="phone" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition-all text-base bg-gray-50">
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium text-sm mb-1.5">বার্তা *</label>
+            <textarea name="message" rows="5" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition-all text-base bg-gray-50"></textarea>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 border border-gray-200">
+            <label class="block text-gray-700 font-medium text-sm mb-2"><i class="fas fa-shield-alt text-emerald-600 ml-1"></i>যাচাইকরণ</label>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <div class="flex items-center gap-2">
+                <img src="/captcha" alt="CAPTCHA" id="captchaImg" class="rounded-lg border border-gray-200 w-auto h-12" style="cursor:pointer" onclick="this.src='/captcha?'+Date.now()">
+                <button type="button" onclick="document.getElementById('captchaImg').src='/captcha?'+Date.now()" class="px-3 py-2 text-sm bg-gray-200 hover:bg-gray-300 rounded-lg transition-colors flex-shrink-0"><i class="fas fa-sync-alt"></i></button>
+              </div>
+              <input type="text" name="captcha" placeholder="নিচের সংখ্যাটি লিখুন" maxlength="6" class="w-full sm:flex-1 px-4 py-3 rounded-xl border <%= errors && errors.captcha ? 'border-red-400' : 'border-gray-200' %> focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition-all text-base bg-white text-center" style="letter-spacing:2px;font-weight:700">
+            </div>
+            <% if (errors && errors.captcha) { %><p class="text-red-500 text-xs mt-2"><%= errors.captcha %></p><% } %>
+          </div>
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl px-6 py-3 text-lg transition-all hover:shadow-lg">
+            <i class="fas fa-paper-plane ml-2"></i>বার্তা পাঠান
+          </button>
+        </form>
+      </div>
+
+      <!-- Info -->
+      <div>
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center"><i class="fas fa-location-dot text-emerald-600"></i></div>
+          <h2 class="text-2xl font-bold text-gray-800">আমাদের ঠিকানা</h2>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-lg border border-gray-50 p-6 mb-6">
+          <div class="flex items-start gap-4 mb-6">
+            <div class="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-building-columns text-emerald-600 text-xl"></i></div>
+            <div>
+              <h4 class="font-bold text-gray-800 mb-1">প্রধান কার্যালয়</h4>
+              <p class="text-gray-600 leading-relaxed"><%= settings.address %></p>
+            </div>
+          </div>
+          <div class="border-t border-gray-100 pt-6 space-y-4">
+            <div class="flex items-center gap-4">
+              <div class="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-phone text-orange-500"></i></div>
+              <div>
+                <p class="text-xs text-gray-400">মোবাইল</p>
+                <p class="font-bold text-gray-800"><%= settings.phone %></p>
+              </div>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-envelope text-emerald-600"></i></div>
+              <div>
+                <p class="text-xs text-gray-400">ইমেইল</p>
+                <p class="font-bold text-gray-800"><%= settings.email %></p>
+              </div>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center shrink-0"><i class="fab fa-whatsapp text-blue-600"></i></div>
+              <div>
+                <p class="text-xs text-gray-400">হটলাইন</p>
+                <p class="font-bold text-gray-800"><%= settings.hotline %></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Social -->
+        <div class="bg-white rounded-2xl shadow-lg border border-gray-50 p-6">
+          <h3 class="font-bold text-gray-800 mb-4">সামাজিক মাধ্যম</h3>
+          <p class="text-gray-500 text-sm mb-4">আমাদের সাথে থাকুন সামাজিক মাধ্যমে</p>
+          <div class="flex gap-3">
+            <a href="#" class="w-12 h-12 rounded-xl bg-emerald-600 hover:bg-orange-500 flex items-center justify-center no-underline transition-all hover:shadow-lg hover:-translate-y-1"><i class="fab fa-facebook-f text-white text-lg"></i></a>
+            <a href="#" class="w-12 h-12 rounded-xl bg-emerald-600 hover:bg-orange-500 flex items-center justify-center no-underline transition-all hover:shadow-lg hover:-translate-y-1"><i class="fab fa-youtube text-white text-lg"></i></a>
+            <a href="#" class="w-12 h-12 rounded-xl bg-emerald-600 hover:bg-orange-500 flex items-center justify-center no-underline transition-all hover:shadow-lg hover:-translate-y-1"><i class="fab fa-whatsapp text-white text-lg"></i></a>
+          </div>
+        </div>
+
+        <!-- Map -->
+        <div class="mt-6 bg-white rounded-2xl shadow-lg border border-gray-50 overflow-hidden">
+          <div class="p-6 pb-3">
+            <h3 class="font-bold text-gray-800 mb-1">আমাদের অবস্থান</h3>
+            <p class="text-gray-500 text-sm">রাজগঞ্জ, বেগমগঞ্জ, নোয়াখালী</p>
+          </div>
+          <div class="w-full" style="height: 200px;">
+            <iframe src="https://www.google.com/maps?q=Rajganj+Begumganj+Noakhali&output=embed" width="100%" height="100%" style="border:0;" allowfullscreen loading="lazy"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

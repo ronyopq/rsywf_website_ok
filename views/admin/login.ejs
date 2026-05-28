@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>প্রশাসক লগইন</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #0f172a;
+      overflow: hidden;
+    }
+    .bg-grid {
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(5,150,105,0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(5,150,105,0.07) 1px, transparent 1px);
+      background-size: 60px 60px;
+      z-index: 0;
+    }
+    .bg-glow {
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(5,150,105,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(249,115,22,0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 80%, rgba(5,150,105,0.1) 0%, transparent 50%);
+    }
+    .float-shape {
+      position: fixed; border-radius: 50%; z-index: 0;
+      pointer-events: none;
+    }
+    .float-shape:nth-child(3) {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(5,150,105,0.12), transparent 70%);
+      top: -80px; right: -60px;
+      animation: floatA 8s ease-in-out infinite;
+    }
+    .float-shape:nth-child(4) {
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(249,115,22,0.08), transparent 70%);
+      bottom: 40px; left: -40px;
+      animation: floatB 10s ease-in-out infinite;
+    }
+    .float-shape:nth-child(5) {
+      width: 150px; height: 150px;
+      background: radial-gradient(circle, rgba(5,150,105,0.1), transparent 70%);
+      bottom: -30px; right: 20%;
+      animation: floatC 7s ease-in-out infinite;
+    }
+    @keyframes floatA {
+      0%,100% { transform: translate(0,0) scale(1); }
+      50% { transform: translate(20px,30px) scale(1.1); }
+    }
+    @keyframes floatB {
+      0%,100% { transform: translate(0,0) scale(1); }
+      50% { transform: translate(-15px,-25px) scale(1.15); }
+    }
+    @keyframes floatC {
+      0%,100% { transform: translate(0,0) scale(1); }
+      50% { transform: translate(30px,-15px) scale(1.2); }
+    }
+    .login-container {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 440px;
+      animation: containerIn 0.8s cubic-bezier(0.16,1,0.3,1) forwards;
+    }
+    @keyframes containerIn {
+      0% { opacity: 0; transform: translateY(30px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .login-card {
+      background: rgba(255,255,255,0.04);
+      backdrop-filter: blur(24px) saturate(1.4);
+      -webkit-backdrop-filter: blur(24px) saturate(1.4);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 24px;
+      padding: 48px 40px 40px;
+      box-shadow:
+        0 4px 24px rgba(0,0,0,0.3),
+        inset 0 1px 0 rgba(255,255,255,0.06);
+      transition: box-shadow 0.4s;
+    }
+    .login-card:hover {
+      box-shadow:
+        0 8px 40px rgba(0,0,0,0.4),
+        inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+    .login-brand {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .login-logo-wrap {
+      width: 80px; height: 80px;
+      margin: 0 auto 20px;
+      position: relative;
+    }
+    .login-logo-ring {
+      position: absolute; inset: -6px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      background: linear-gradient(135deg, #059669, #f97316, #059669) border-box;
+      -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+      mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: ringSpin 3s linear infinite;
+    }
+    @keyframes ringSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .login-logo-img {
+      width: 100%; height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      border: 2px solid rgba(255,255,255,0.1);
+    }
+    .login-logo-fallback {
+      width: 100%; height: 100%;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(5,150,105,0.2), rgba(249,115,22,0.15));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px;
+      color: #34d399;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .login-brand h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.3px;
+      margin-bottom: 6px;
+    }
+    .login-brand p {
+      font-size: 14px;
+      color: rgba(255,255,255,0.45);
+      font-weight: 400;
+    }
+    .login-error {
+      background: rgba(220,38,38,0.12);
+      border: 1px solid rgba(220,38,38,0.25);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: #fca5a5;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: shakeX 0.5s ease;
+    }
+    @keyframes shakeX {
+      0%,100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .login-field {
+      margin-bottom: 20px;
+      position: relative;
+    }
+    .login-field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 8px;
+      letter-spacing: 0.3px;
+    }
+    .login-field label i {
+      margin-right: 6px;
+      color: #34d399;
+    }
+    .login-input-wrap {
+      position: relative;
+    }
+    .login-input-wrap i {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255,255,255,0.2);
+      font-size: 16px;
+      transition: color 0.3s;
+      pointer-events: none;
+    }
+    .login-input-wrap.focused i {
+      color: #34d399;
+    }
+    .login-input-wrap input {
+      width: 100%;
+      padding: 14px 16px 14px 46px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      font-size: 15px;
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+      color: #fff;
+      outline: none;
+      transition: all 0.3s;
+    }
+    .login-input-wrap input::placeholder {
+      color: rgba(255,255,255,0.2);
+    }
+    .login-input-wrap input:focus {
+      border-color: rgba(5,150,105,0.5);
+      background: rgba(255,255,255,0.06);
+      box-shadow: 0 0 0 4px rgba(5,150,105,0.08);
+    }
+    .login-input-wrap .input-glow {
+      position: absolute; inset: 0;
+      border-radius: 14px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s;
+      box-shadow: 0 0 30px rgba(5,150,105,0.08);
+    }
+    .login-input-wrap.focused .input-glow {
+      opacity: 1;
+    }
+    .login-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+      color: #fff;
+      background: linear-gradient(135deg, #059669, #047857);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s;
+      margin-top: 8px;
+    }
+    .login-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 30px rgba(5,150,105,0.3);
+    }
+    .login-btn:active {
+      transform: translateY(0);
+    }
+    .login-btn::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, transparent 20%, rgba(255,255,255,0.08) 50%, transparent 80%);
+      transform: translateX(-100%);
+      transition: transform 0.6s;
+    }
+    .login-btn:hover::before {
+      transform: translateX(200%);
+    }
+    .login-btn.loading {
+      pointer-events: none;
+      opacity: 0.8;
+    }
+    .login-btn .btn-text {
+      display: inline-flex; align-items: center; gap: 8px;
+      transition: opacity 0.2s;
+    }
+    .login-btn .btn-loader {
+      position: absolute; left: 50%; top: 50%;
+      transform: translate(-50%,-50%);
+      display: none;
+    }
+    .login-btn.loading .btn-text { opacity: 0; }
+    .login-btn.loading .btn-loader { display: block; }
+    .spinner {
+      width: 22px; height: 22px;
+      border: 2.5px solid rgba(255,255,255,0.2);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .login-footer {
+      text-align: center;
+      margin-top: 28px;
+    }
+    .login-footer a {
+      color: rgba(255,255,255,0.35);
+      text-decoration: none;
+      font-size: 13px;
+      transition: all 0.3s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .login-footer a:hover {
+      color: #34d399;
+    }
+    .login-footer a i {
+      transition: transform 0.3s;
+    }
+    .login-footer a:hover i {
+      transform: translateX(3px);
+    }
+    .login-typing {
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      text-align: center;
+    }
+    .login-typing-text {
+      font-size: 12px;
+      color: rgba(255,255,255,0.2);
+      letter-spacing: 0.5px;
+    }
+    .login-typing-text span {
+      color: rgba(255,255,255,0.35);
+    }
+    .login-typing-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 14px;
+      background: #34d399;
+      margin-left: 4px;
+      animation: blink 1s step-end infinite;
+      vertical-align: middle;
+    }
+    @keyframes blink {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    @media (max-width: 480px) {
+      .login-card { padding: 32px 24px 28px; }
+      .login-brand h1 { font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+  <div class="float-shape"></div>
+  <div class="float-shape"></div>
+  <div class="float-shape"></div>
+
+  <div class="login-container">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-logo-wrap">
+          <div class="login-logo-ring"></div>
+          <% if (settings && settings.logo) { %>
+            <img src="<%= settings.logo %>" alt="<%= settings.orgName || 'RSYWF' %>" class="login-logo-img">
+          <% } else { %>
+            <div class="login-logo-fallback"><i class="fas fa-hands-helping"></i></div>
+          <% } %>
+        </div>
+        <h1><%= (settings && settings.orgName) ? settings.orgName : 'প্রশাসক প্যানেল' %></h1>
+        <p>আপনার অ্যাকাউন্টে লগইন করুন</p>
+      </div>
+
+      <% if (toastMsg) { %>
+        <div class="login-error"><i class="fas fa-exclamation-circle"></i> <%= toastMsg %></div>
+      <% } %>
+
+      <form action="/admin/login" method="POST" id="loginForm">
+        <div class="login-field">
+          <label><i class="fas fa-user"></i> ইউজারনেম</label>
+          <div class="login-input-wrap">
+            <i class="fas fa-user"></i>
+            <div class="input-glow"></div>
+            <input type="text" name="username" placeholder="আপনার ইউজারনেম লিখুন" required autocomplete="username">
+          </div>
+        </div>
+        <div class="login-field">
+          <label><i class="fas fa-lock"></i> পাসওয়ার্ড</label>
+          <div class="login-input-wrap">
+            <i class="fas fa-lock"></i>
+            <div class="input-glow"></div>
+            <input type="password" name="password" placeholder="••••••••" required autocomplete="current-password">
+          </div>
+        </div>
+        <button type="submit" class="login-btn" id="loginBtn">
+          <span class="btn-text"><i class="fas fa-arrow-right-to-bracket"></i> লগইন</span>
+          <span class="btn-loader"><div class="spinner"></div></span>
+        </button>
+      </form>
+
+      <div class="login-footer">
+        <a href="/"><i class="fas fa-arrow-left"></i> মূল সাইটে ফিরে যান</a>
+      </div>
+
+      <div class="login-typing">
+        <div class="login-typing-text">
+          <span id="typingLine">প্রশাসক প্যানেলে স্বাগতম</span><span class="login-typing-cursor"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Input focus glow
+    document.querySelectorAll('.login-input-wrap').forEach(function(wrap) {
+      var input = wrap.querySelector('input');
+      input.addEventListener('focus', function() { wrap.classList.add('focused'); });
+      input.addEventListener('blur', function() { if (!input.value) wrap.classList.remove('focused'); });
+      if (input.value) wrap.classList.add('focused');
+    });
+
+    // Loading state on submit
+    document.getElementById('loginForm').addEventListener('submit', function() {
+      document.getElementById('loginBtn').classList.add('loading');
+    });
+
+    // Typing effect
+    var lines = [
+      'প্রশাসক প্যানেলে স্বাগতম',
+      'সমাজের জন্য পরিবর্তন',
+      'একসাথে উন্নত ভবিষ্যৎ'
+    ];
+    var lineIdx = 0, charIdx = 0, isDeleting = false;
+    var typingEl = document.getElementById('typingLine');
+    function typeLoop() {
+      var current = lines[lineIdx];
+      if (!isDeleting) {
+        typingEl.textContent = current.substring(0, charIdx + 1);
+        charIdx++;
+        if (charIdx === current.length) {
+          setTimeout(function() { isDeleting = true; typeLoop(); }, 2000);
+          return;
+        }
+        setTimeout(typeLoop, 60 + Math.random() * 40);
+      } else {
+        typingEl.textContent = current.substring(0, charIdx);
+        charIdx--;
+        if (charIdx < 0) {
+          isDeleting = false;
+          charIdx = 0;
+          lineIdx = (lineIdx + 1) % lines.length;
+          setTimeout(typeLoop, 400);
+          return;
+        }
+        setTimeout(typeLoop, 30 + Math.random() * 20);
+      }
+    }
+    setTimeout(typeLoop, 1500);
+  </script>
+</body>
+</html>

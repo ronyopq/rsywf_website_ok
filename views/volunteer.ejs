@@ -1,0 +1,102 @@
+<%- include('partials/header', { currentPage: 'volunteer' }) %>
+
+<!-- Page Banner -->
+<section class="bg-gradient-to-r from-emerald-800 to-emerald-600 text-white py-16 lg:py-24">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4">স্বেচ্ছাসেবক হোন</h1>
+    <p class="text-lg text-emerald-100">আমাদের সাথে যোগ দিন, সমাজের পরিবর্তনে অংশ নিন</p>
+    <div class="mt-6">
+      <a href="/member-register" class="inline-flex items-center gap-2 px-6 py-3 bg-white text-emerald-700 font-bold rounded-xl hover:bg-emerald-50 transition-colors shadow-lg text-base no-underline"><i class="fas fa-user-plus"></i>নতুন সদস্য নিবন্ধন</a>
+    </div>
+  </div>
+</section>
+
+<!-- Volunteer -->
+<section class="py-16 lg:py-24">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
+      <!-- Form -->
+      <div>
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">রেজিস্ট্রেশন ফর্ম</h2>
+        <p class="text-gray-500 mb-8">আপনার তথ্য দিন, আমরা আপনার সাথে যোগাযোগ করব</p>
+        <form action="/volunteer" method="POST" class="space-y-5">
+          <div>
+            <label class="block text-gray-700 font-medium text-sm mb-1.5">আপনার নাম *</label>
+            <input type="text" name="name" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition-all text-base bg-gray-50">
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium text-sm mb-1.5">ইমেইল *</label>
+            <input type="email" name="email" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition-all text-base bg-gray-50">
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium text-sm mb-1.5">ফোন</label>
+            <input type="text" name="phone" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition-all text-base bg-gray-50">
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium text-sm mb-1.5">ঠিকানা</label>
+            <input type="text" name="address" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition-all text-base bg-gray-50">
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium text-sm mb-1.5">আগ্রহের ক্ষেত্র</label>
+            <select name="area" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition-all text-base bg-gray-50">
+              <option value="">নির্বাচন করুন</option>
+              <option>শিক্ষা</option>
+              <option>স্বাস্থ্য</option>
+              <option>পরিবেশ</option>
+              <option>নারী উন্নয়ন</option>
+              <option>দুর্যোগ ব্যবস্থাপনা</option>
+              <option>তথ্য প্রযুক্তি</option>
+              <option>অন্যান্য</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium text-sm mb-1.5">কেন আপনি স্বেচ্ছাসেবক হতে চান?</label>
+            <textarea name="message" rows="4" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition-all text-base bg-gray-50"></textarea>
+          </div>
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl px-6 py-3 text-lg transition-all hover:shadow-lg">
+            <i class="fas fa-user-plus ml-2"></i>রেজিস্ট্রেশন করুন
+          </button>
+        </form>
+      </div>
+
+      <!-- Info -->
+      <div>
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">কেন স্বেচ্ছাসেবক হবেন?</h2>
+        <p class="text-gray-500 mb-8">আমাদের সাথে যুক্ত হয়ে আপনি সমাজের ইতিবাচক পরিবর্তনের অংশ হতে পারেন। আপনার সময় ও দক্ষতা দিয়ে অন্যদের জীবন পরিবর্তনে সাহায্য করুন।</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl shadow-md hover:shadow-lg transition-shadow p-6 text-center">
+            <div class="w-14 h-14 bg-emerald-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <i class="fas fa-handshake text-2xl text-emerald-600"></i>
+            </div>
+            <h4 class="font-bold text-gray-800 mb-2">নেটওয়ার্কিং</h4>
+            <p class="text-gray-500 text-sm">নতুন মানুষের সাথে পরিচিতি</p>
+          </div>
+          <div class="bg-white rounded-2xl shadow-md hover:shadow-lg transition-shadow p-6 text-center">
+            <div class="w-14 h-14 bg-orange-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <i class="fas fa-graduation-cap text-2xl text-orange-500"></i>
+            </div>
+            <h4 class="font-bold text-gray-800 mb-2">দক্ষতা উন্নয়ন</h4>
+            <p class="text-gray-500 text-sm">নতুন দক্ষতা অর্জন</p>
+          </div>
+          <div class="bg-white rounded-2xl shadow-md hover:shadow-lg transition-shadow p-6 text-center">
+            <div class="w-14 h-14 bg-emerald-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <i class="fas fa-certificate text-2xl text-emerald-600"></i>
+            </div>
+            <h4 class="font-bold text-gray-800 mb-2">সার্টিফিকেট</h4>
+            <p class="text-gray-500 text-sm">অভিজ্ঞতার সনদ</p>
+          </div>
+          <div class="bg-white rounded-2xl shadow-md hover:shadow-lg transition-shadow p-6 text-center">
+            <div class="w-14 h-14 bg-orange-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <i class="fas fa-heart text-2xl text-orange-500"></i>
+            </div>
+            <h4 class="font-bold text-gray-800 mb-2">সমাজসেবা</h4>
+            <p class="text-gray-500 text-sm">সমাজে ইতিবাচক প্রভাব</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

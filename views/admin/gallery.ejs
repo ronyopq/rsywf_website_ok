@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>গ্যালারি ব্যবস্থাপনা</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/css/tailwind.css">
+  <link rel="stylesheet" href="/css/custom.css?v=7">
+  <link rel="stylesheet" href="/css/admin-modern.css?v=1">
+  <link rel="stylesheet" href="/css/gallery.css">
+</head>
+<body class="font-bengali bg-gray-50 admin-body">
+<% const toast = typeof toastMsg === 'string' ? toastMsg : (typeof toastMsg === 'object' && toastMsg !== null ? (toastMsg.msg || '') : ''); %>
+<% const queryToast = (typeof query !== 'undefined' && query && query.toast) || ''; %>
+<div class="admin-toast" id="adminToast"><%= toast || queryToast || '' %></div>
+
+<%- include('../partials/admin-topbar', { pageTitle: 'গ্যালারি ব্যবস্থাপনা', sessionUser: user }) %>
+
+<div class="admin-layout">
+  <%- include('../partials/admin-sidebar', { currentPage: 'gallery' }) %>
+
+  <main class="admin-content">
+    <div class="admin-page-header flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+      <h1 class="text-xl lg:text-2xl font-bold text-gray-800"><i class="fas fa-images ml-3 text-emerald-600"></i>গ্যালারি ব্যবস্থাপনা</h1>
+      <div class="flex gap-3">
+        <span class="text-sm text-gray-500 self-center">মোট: <%= total %> টি</span>
+        <button class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-colors" onclick="document.getElementById('fileInput').click()"><i class="fas fa-upload ml-2"></i>ছবি আপলোড</button>
+      </div>
+    </div>
+
+    <% if (typeof statusCounts !== 'undefined') { %>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
+      <div class="summary-card">
+        <div class="summary-card-icon bg-blue-50 text-blue-600"><i class="fas fa-images"></i></div>
+        <div><p class="text-2xl font-bold text-gray-800"><%= statusCounts.total %></p><p class="text-xs text-gray-500">সব ছবি</p></div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-card-icon bg-emerald-50 text-emerald-600"><i class="fas fa-check-circle"></i></div>
+        <div><p class="text-2xl font-bold text-gray-800"><%= statusCounts.published %></p><p class="text-xs text-gray-500">প্রকাশিত</p></div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-card-icon bg-yellow-50 text-yellow-600"><i class="fas fa-pen"></i></div>
+        <div><p class="text-2xl font-bold text-gray-800"><%= statusCounts.draft %></p><p class="text-xs text-gray-500">খসড়া</p></div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-card-icon bg-red-50 text-red-600"><i class="fas fa-archive"></i></div>
+        <div><p class="text-2xl font-bold text-gray-800"><%= statusCounts.archived %></p><p class="text-xs text-gray-500">আর্কাইভ</p></div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-card-icon bg-orange-50 text-orange-600"><i class="fas fa-star"></i></div>
+        <div><p class="text-2xl font-bold text-gray-800"><%= statusCounts.featured %></p><p class="text-xs text-gray-500">ফিচার্ড</p></div>
+      </div>
+    </div>
+    <% } %>
+
+    <!-- Upload Area -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
+      <form id="uploadForm" action="/admin/gallery" method="POST" enctype="multipart/form-data">
+        <div class="gallery-dropzone" id="dropZone">
+          <div id="dropContent">
+            <div class="text-5xl text-gray-300 mb-4"><i class="fas fa-cloud-upload-alt"></i></div>
+            <p class="text-gray-600 font-medium mb-1">ছবি আপলোড করতে এখানে ক্লিক বা ড্র্যাগ করুন</p>
+            <p class="text-gray-400 text-sm">একসঙ্গে সর্বোচ্চ ২০টি ছবি (PNG, JPG, WebP)</p>
+          </div>
+          <div id="previewArea" class="hidden">
+            <div class="flex flex-wrap gap-3 justify-center mb-4" id="previewContainer"></div>
+            <p class="text-sm text-gray-500 mb-1"><span id="fileCount">0</span> টি ছবি নির্বাচিত</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4 max-w-2xl mx-auto">
+              <input type="text" name="title" placeholder="শিরোনাম (ঐচ্ছিক)" class="px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-base bg-white">
+              <input type="text" name="caption" placeholder="ক্যাপশন (ঐচ্ছিক)" class="px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-base bg-white">
+              <select name="project_id" class="px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-base bg-white">
+                <option value="">প্রকল্প নির্বাচন</option>
+                <% (projects || []).forEach(p => { %>
+                <option value="<%= p.id %>"><%= p.title %></option>
+                <% }) %>
+              </select>
+              <select name="category" class="px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-base bg-white">
+                <option value="other">ক্যাটাগরি</option>
+                <option value="Project Activity">প্রকল্প কার্যক্রম</option>
+                <option value="Training">প্রশিক্ষণ</option>
+                <option value="Workshop">ওয়ার্কশপ</option>
+                <option value="Meeting">সভা</option>
+                <option value="Awareness Campaign">সচেতনতা প্রচারণা</option>
+                <option value="Distribution">বিতরণ</option>
+                <option value="Event">ইভেন্ট</option>
+                <option value="Field Visit">ফিল্ড ভিজিট</option>
+                <option value="Volunteer Activity">স্বেচ্ছাসেবক কার্যক্রম</option>
+                <option value="Office Activity">অফিস কার্যক্রম</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-center gap-4 max-w-2xl mx-auto mb-4">
+              <div class="flex items-center gap-2">
+                <label class="text-sm text-gray-600">সাল:</label>
+                <input type="number" name="year" value="<%= new Date().getFullYear() %>" class="w-24 px-3 py-2 border border-gray-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="text-sm text-gray-600">স্ট্যাটাস:</label>
+                <select name="status" class="px-3 py-2 border border-gray-200 rounded-xl text-sm bg-white">
+                  <option value="published">প্রকাশিত</option>
+                  <option value="draft">খসড়া</option>
+                </select>
+              </div>
+              <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+                <input type="checkbox" name="featured" class="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"> ফিচার্ড
+              </label>
+            </div>
+          </div>
+        </div>
+        <input type="file" name="images" id="fileInput" accept="image/*" multiple class="hidden">
+        <div id="uploadActions" class="hidden flex gap-3 justify-center mt-4">
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl text-sm font-medium transition-colors"><i class="fas fa-upload ml-2"></i>আপলোড করুন</button>
+          <button type="button" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-2.5 rounded-xl text-sm font-medium transition-colors" onclick="clearSelection()"><i class="fas fa-times ml-2"></i>বাতিল</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 lg:p-5 mb-4">
+      <form action="/admin/gallery" method="GET" class="flex flex-wrap gap-3 items-end">
+        <div class="flex-1 min-w-[180px]">
+          <label class="text-xs text-gray-500 mb-1 block">অনুসন্ধান</label>
+          <input type="text" name="search" value="<%= query.search || '' %>" placeholder="🔍 শিরোনাম/ক্যাপশন..." class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none bg-white">
+        </div>
+        <div>
+          <label class="text-xs text-gray-500 mb-1 block">প্রকল্প</label>
+          <select name="project" class="px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+            <option value="">সব প্রকল্প</option>
+            <% (projects || []).forEach(p => { %>
+            <option value="<%= p.id %>" <%= String(query.project) === String(p.id) ? 'selected' : '' %>><%= p.title %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs text-gray-500 mb-1 block">সাল</label>
+          <select name="year" class="px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+            <option value="">সব সাল</option>
+            <% (years || []).forEach(y => { %>
+            <option value="<%= y %>" <%= String(query.year) === String(y) ? 'selected' : '' %>><%= y %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs text-gray-500 mb-1 block">ক্যাটাগরি</label>
+          <select name="category" class="px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+            <option value="">সব ক্যাটাগরি</option>
+            <% (categories || []).forEach(c => { %>
+            <option value="<%= c %>" <%= query.category === c ? 'selected' : '' %>><%= { 'Project Activity': 'প্রকল্প কার্যক্রম', 'Training': 'প্রশিক্ষণ', 'Workshop': 'ওয়ার্কশপ', 'Meeting': 'সভা', 'Awareness Campaign': 'সচেতনতা', 'Distribution': 'বিতরণ', 'Event': 'ইভেন্ট', 'Field Visit': 'ফিল্ড ভিজিট', 'Volunteer Activity': 'স্বেচ্ছাসেবক', 'Office Activity': 'অফিস', 'other': 'অন্যান্য' }[c] || c %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs text-gray-500 mb-1 block">স্ট্যাটাস</label>
+          <select name="status" class="px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+            <option value="">সব স্ট্যাটাস</option>
+            <option value="published" <%= query.status === 'published' ? 'selected' : '' %>>প্রকাশিত</option>
+            <option value="draft" <%= query.status === 'draft' ? 'selected' : '' %>>খসড়া</option>
+            <option value="archived" <%= query.status === 'archived' ? 'selected' : '' %>>আর্কাইভ</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs text-gray-500 mb-1 block">ফিচার্ড</label>
+          <select name="featured" class="px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+            <option value="">সব</option>
+            <option value="true" <%= query.featured === 'true' ? 'selected' : '' %>>শুধু ফিচার্ড</option>
+          </select>
+        </div>
+        <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-medium transition-colors"><i class="fas fa-search ml-1.5"></i>খুঁজুন</button>
+        <% if (query.search || query.project || query.year || query.category || query.status || query.featured) { %>
+        <a href="/admin/gallery" class="px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl text-sm font-medium transition-colors no-underline"><i class="fas fa-times ml-1"></i>রিসেট</a>
+        <% } %>
+      </form>
+    </div>
+
+    <!-- Bulk Actions + View Toggle -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div class="flex items-center gap-3">
+        <form id="bulkActionForm" action="/admin/gallery/bulk-action" method="POST" class="flex items-center gap-2">
+          <input type="hidden" name="ids" id="bulkIds">
+          <select name="action" id="bulkAction" class="px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white">
+            <option value="">বাল্ক অ্যাকশন</option>
+            <option value="publish">প্রকাশ করুন</option>
+            <option value="unpublish">খসড়া করুন</option>
+            <option value="archive">আর্কাইভ করুন</option>
+            <option value="delete">স্থায়ীভাবে মুছুন</option>
+            <option value="assign_category">ক্যাটাগরি নির্ধারণ</option>
+            <option value="assign_project">প্রকল্প নির্ধারণ</option>
+            <option value="change_year">সাল পরিবর্তন</option>
+          </select>
+          <select name="bulk_category" id="bulkCategory" class="px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white hidden">
+            <option value="">ক্যাটাগরি নির্বাচন</option>
+            <option value="Project Activity">প্রকল্প কার্যক্রম</option>
+            <option value="Training">প্রশিক্ষণ</option>
+            <option value="Workshop">ওয়ার্কশপ</option>
+            <option value="Meeting">সভা</option>
+            <option value="Awareness Campaign">সচেতনতা প্রচারণা</option>
+            <option value="Distribution">বিতরণ</option>
+            <option value="Event">ইভেন্ট</option>
+            <option value="Field Visit">ফিল্ড ভিজিট</option>
+            <option value="Volunteer Activity">স্বেচ্ছাসেবক কার্যক্রম</option>
+            <option value="Office Activity">অফিস কার্যক্রম</option>
+            <option value="other">অন্যান্য</option>
+          </select>
+          <select name="bulk_project" id="bulkProject" class="px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white hidden">
+            <option value="">প্রকল্প নির্বাচন</option>
+            <% (projects || []).forEach(p => { %>
+            <option value="<%= p.id %>"><%= p.title %></option>
+            <% }) %>
+          </select>
+          <input type="number" name="bulk_year" id="bulkYear" placeholder="সাল (YYYY)" class="px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white hidden w-24">
+          <button type="button" id="bulkActionBtn" class="px-4 py-2.5 bg-gray-800 hover:bg-gray-900 text-white rounded-xl text-sm font-medium transition-colors disabled:opacity-50" disabled><i class="fas fa-check ml-1"></i>প্রয়োগ</button>
+        </form>
+        <span id="selectedCount" class="text-sm text-gray-500"></span>
+      </div>
+      <div class="flex gap-2">
+        <button class="view-toggle-btn active" id="viewGrid"><i class="fas fa-th"></i></button>
+        <button class="view-toggle-btn" id="viewTable"><i class="fas fa-list"></i></button>
+      </div>
+    </div>
+
+    <!-- Gallery Container -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 lg:p-6">
+      <% if (gallery.length) { %>
+      <div id="galleryContainer" class="admin-gallery-grid grid-view">
+        <!-- Grid View -->
+          <div class="grid-view-content grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            
+            <% gallery.forEach(g => { %>
+            <div class="gallery-card group relative" data-id="<%= g.id %>">
+              <div class="relative overflow-hidden rounded-xl">
+                <img src="<%= g.image %>" alt="<%= g.alt_text || g.caption || '' %>" class="w-full object-cover cursor-pointer gallery-img" style="aspect-ratio:4/3" onclick="openLightbox('<%= g.image %>', '<%= (g.title || g.caption || '').replace(/'/g, "\\'") %>')">
+                
+                <!-- Selection Checkbox -->
+                <div class="absolute top-2 left-2 z-10">
+                  <input type="checkbox" value="<%= g.id %>" class="gallery-check w-4 h-4 rounded border-white/80 text-emerald-600 focus:ring-emerald-500 cursor-pointer shadow-sm">
+                </div>
+
+                <!-- Quick Actions Overlay (top-right) -->
+                <div class="absolute top-2 right-2 flex flex-col gap-1.5 z-10">
+                  <form action="/admin/gallery/<%= g.id %>/feature" method="POST">
+                    <button class="action-btn <%= g.featured ? 'bg-orange-500 hover:bg-orange-600' : 'bg-white/80 hover:bg-white text-gray-600' %> shadow-sm" title="ফিচার্ড"><i class="fas fa-star <%= g.featured ? 'text-white' : '' %>"></i></button>
+                  </form>
+                  <% if (g.status === 'published') { %>
+                  <form action="/admin/gallery/<%= g.id %>/unpublish" method="POST">
+                    <button class="action-btn bg-white/80 hover:bg-yellow-500 hover:text-white text-gray-600 shadow-sm" title="খসড়া করুন"><i class="fas fa-eye-slash"></i></button>
+                  </form>
+                  <% } else { %>
+                  <form action="/admin/gallery/<%= g.id %>/publish" method="POST">
+                    <button class="action-btn bg-white/80 hover:bg-emerald-500 hover:text-white text-gray-600 shadow-sm" title="প্রকাশ করুন"><i class="fas fa-eye"></i></button>
+                  </form>
+                  <% } %>
+                </div>
+
+                <!-- Image Hover Overlay -->
+                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-end justify-center p-3">
+                  <div class="flex gap-2 w-full">
+                    <button onclick="openEditModal(<%= g.id %>, '<%= (g.title || '').replace(/'/g, "\\'") %>', '<%= (g.caption || '').replace(/'/g, "\\'") %>', '<%= (g.description || '').replace(/'/g, "\\'") %>', <%= g.project_id || '' %>, '<%= g.category || 'other' %>', <%= g.year || '' %>, '<%= g.status || 'published' %>', <%= g.featured ? 'true' : 'false' %>, '<%= (g.location || '').replace(/'/g, "\\'") %>', '<%= (g.photographer || '').replace(/'/g, "\\'") %>', '<%= (g.tags || '').replace(/'/g, "\\'") %>', '<%= (g.alt_text || '').replace(/'/g, "\\'") %>', <%= g.sort_order || 0 %>)" class="flex-1 py-2 bg-white/20 backdrop-blur-sm hover:bg-white/40 text-white rounded-lg text-xs font-medium transition-all border border-white/30"><i class="fas fa-pen ml-1"></i>এডিট</button>
+                    <% if (g.status !== 'archived') { %>
+                    <form action="/admin/gallery/<%= g.id %>/archive" method="POST" class="flex-1"><button class="w-full py-2 bg-white/20 backdrop-blur-sm hover:bg-amber-500/60 text-white rounded-lg text-xs font-medium transition-all border border-white/30"><i class="fas fa-archive ml-1"></i>আর্কাইভ</button></form>
+                    <% } %>
+                    <form action="/admin/gallery/<%= g.id %>" method="POST" class="flex-1" onsubmit="return confirm('স্থায়ীভাবে মুছবেন?')"><input type="hidden" name="_method" value="DELETE"><button class="w-full py-2 bg-white/20 backdrop-blur-sm hover:bg-red-500/60 text-white rounded-lg text-xs font-medium transition-all border border-white/30"><i class="fas fa-trash ml-1"></i>মুছুন</button></form>
+                  </div>
+                </div>
+              </div>
+              <div class="px-2 pt-2 pb-3">
+                <p class="text-xs font-semibold text-gray-800 truncate"><%= g.title || '<span class="text-gray-400">(শিরোনাম নেই)</span>' %></p>
+                <div class="flex items-center justify-between mt-1.5">
+                  <div class="flex flex-wrap gap-1">
+                    <span class="gallery-badge <%= g.status === 'published' ? 'gallery-badge-published' : (g.status === 'draft' ? 'gallery-badge-draft' : 'gallery-badge-archived') %>"><%= { 'published': 'প্রকাশিত', 'draft': 'খসড়া', 'archived': 'আর্কাইভ' }[g.status] || g.status %></span>
+                    <% if (g.featured) { %><span class="gallery-badge gallery-badge-featured"><i class="fas fa-star"></i></span><% } %>
+                  </div>
+                  <span class="text-[10px] text-gray-400"><%= g.createdAt ? new Date(g.createdAt).toLocaleDateString('bn-BD') : '' %></span>
+                </div>
+              </div>
+            </div>
+            <% }) %>
+          </div>
+
+        <!-- Table View (hidden by default) -->
+        <div class="table-view-content hidden">
+          <table class="admin-gallery-table w-full">
+            <thead>
+              <tr>
+                <th style="width:40px"><input type="checkbox" id="masterCheck" class="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"></th>
+                <th>ছবি</th>
+                <th>শিরোনাম</th>
+                <th>প্রকল্প</th>
+                <th>ক্যাটাগরি</th>
+                <th>সাল</th>
+                <th>স্ট্যাটাস</th>
+                <th>ফিচার্ড</th>
+                <th>তারিখ</th>
+                <th>অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% gallery.forEach(g => { %>
+              <tr data-id="<%= g.id %>">
+                <td><input type="checkbox" value="<%= g.id %>" class="gallery-check w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"></td>
+                <td><img src="<%= g.image %>" alt="" class="thumb" onclick="openLightbox('<%= g.image %>', '<%= (g.title || g.caption || '').replace(/'/g, "\\'") %>')" style="cursor:pointer"></td>
+                <td class="text-sm font-medium text-gray-800"><%= g.title || '—' %></td>
+                <td class="text-sm text-gray-600"><% if (g.project_id) { const p = (projects || []).find(pr => pr.id === g.project_id); %><%= p ? p.title : '—' %><% } else { %>—<% } %></td>
+                <td><span class="gallery-badge gallery-badge-category"><%= { 'Project Activity': 'প্রকল্প', 'Training': 'প্রশিক্ষণ', 'Workshop': 'ওয়ার্কশপ', 'Meeting': 'সভা', 'Awareness Campaign': 'সচেতনতা', 'Distribution': 'বিতরণ', 'Event': 'ইভেন্ট', 'Field Visit': 'ফিল্ড ভিজিট', 'Volunteer Activity': 'স্বেচ্ছাসেবক', 'Office Activity': 'অফিস', 'other': '—' }[g.category] || g.category %></span></td>
+                <td class="text-sm text-gray-600"><%= g.year || '—' %></td>
+                <td><span class="gallery-badge <%= g.status === 'published' ? 'gallery-badge-published' : (g.status === 'draft' ? 'gallery-badge-draft' : 'gallery-badge-archived') %>"><%= { 'published': 'প্রকাশিত', 'draft': 'খসড়া', 'archived': 'আর্কাইভ' }[g.status] || g.status %></span></td>
+                <td><% if (g.featured) { %><span class="text-orange-500"><i class="fas fa-star"></i></span><% } else { %><span class="text-gray-300"><i class="fas fa-star"></i></span><% } %></td>
+                <td class="text-sm text-gray-500"><%= g.createdAt ? new Date(g.createdAt).toLocaleDateString('bn-BD') : '—' %></td>
+                <td>
+                  <div class="flex gap-1.5 items-center">
+                    <button onclick="openEditModal(<%= g.id %>, '<%= (g.title || '').replace(/'/g, "\\'") %>', '<%= (g.caption || '').replace(/'/g, "\\'") %>', '<%= (g.description || '').replace(/'/g, "\\'") %>', <%= g.project_id || '' %>, '<%= g.category || 'other' %>', <%= g.year || '' %>, '<%= g.status || 'published' %>', <%= g.featured ? 'true' : 'false' %>, '<%= (g.location || '').replace(/'/g, "\\'") %>', '<%= (g.photographer || '').replace(/'/g, "\\'") %>', '<%= (g.tags || '').replace(/'/g, "\\'") %>', '<%= (g.alt_text || '').replace(/'/g, "\\'") %>', <%= g.sort_order || 0 %>)" class="table-action-btn edit" title="এডিট"><i class="fas fa-pen"></i></button>
+                    <% if (g.status === 'published') { %>
+                    <form action="/admin/gallery/<%= g.id %>/unpublish" method="POST" class="inline"><button class="table-action-btn unpublish" title="খসড়া করুন"><i class="fas fa-eye-slash"></i></button></form>
+                    <% } else { %>
+                    <form action="/admin/gallery/<%= g.id %>/publish" method="POST" class="inline"><button class="table-action-btn publish" title="প্রকাশ করুন"><i class="fas fa-eye"></i></button></form>
+                    <% } %>
+                    <form action="/admin/gallery/<%= g.id %>/feature" method="POST" class="inline"><button class="table-action-btn feature <%= g.featured ? 'on' : '' %>" title="ফিচার্ড"><i class="fas fa-star"></i></button></form>
+                    <% if (g.status !== 'archived') { %>
+                    <form action="/admin/gallery/<%= g.id %>/archive" method="POST" class="inline"><button class="table-action-btn archive" title="আর্কাইভ"><i class="fas fa-archive"></i></button></form>
+                    <% } %>
+                    <form action="/admin/gallery/<%= g.id %>" method="POST" class="inline" onsubmit="return confirm('স্থায়ীভাবে মুছবেন?')"><input type="hidden" name="_method" value="DELETE"><button class="table-action-btn delete" title="মুছুন"><i class="fas fa-trash"></i></button></form>
+                  </div>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <script>
+      document.querySelectorAll('.gallery-check').forEach(cb => {
+        cb.addEventListener('change', function() {
+          var checked = document.querySelectorAll('.gallery-check:checked');
+          var ids = Array.from(checked).map(c => c.value);
+          document.getElementById('bulkIds').value = ids.join(',');
+          var btn = document.getElementById('bulkActionBtn');
+          btn.disabled = ids.length === 0;
+          btn.classList.toggle('opacity-50', ids.length === 0);
+          document.getElementById('selectedCount').textContent = ids.length ? ids.length + ' টি নির্বাচিত' : '';
+        });
+      });
+
+      document.getElementById('bulkAction')?.addEventListener('change', function() {
+        document.getElementById('bulkCategory').classList.toggle('hidden', this.value !== 'assign_category');
+        document.getElementById('bulkProject').classList.toggle('hidden', this.value !== 'assign_project');
+        document.getElementById('bulkYear').classList.toggle('hidden', this.value !== 'change_year');
+      });
+
+      document.getElementById('bulkActionBtn')?.addEventListener('click', function() {
+        var checked = document.querySelectorAll('.gallery-check:checked');
+        if (!checked.length) { alert('কোনো ছবি নির্বাচন করা হয়নি!'); return; }
+        var action = document.getElementById('bulkAction').value;
+        if (!action) { alert('একটি অ্যাকশন নির্বাচন করুন!'); return; }
+        if (action === 'delete' && !confirm('স্থায়ীভাবে মুছবেন?')) return;
+        document.getElementById('bulkActionForm').submit();
+      });
+
+      document.getElementById('viewGrid')?.addEventListener('click', function() {
+        document.querySelector('.grid-view-content').classList.remove('hidden');
+        document.querySelector('.table-view-content').classList.add('hidden');
+        document.getElementById('viewGrid').classList.add('active');
+        document.getElementById('viewTable').classList.remove('active');
+      });
+
+      document.getElementById('viewTable')?.addEventListener('click', function() {
+        document.querySelector('.grid-view-content').classList.add('hidden');
+        document.querySelector('.table-view-content').classList.remove('hidden');
+        document.getElementById('viewTable').classList.add('active');
+        document.getElementById('viewGrid').classList.remove('active');
+      });
+      </script>
+
+      <!-- Pagination -->
+      <% if (totalPages > 1) { %>
+      <div class="flex items-center justify-center gap-2 mt-8">
+        <% for(let i=1; i <= totalPages; i++) { %>
+          <a href="/admin/gallery?<%= new URLSearchParams({...Object.fromEntries(Object.entries(query).filter(([k]) => k !== 'toast')), page: i}).toString() %>" class="w-10 h-10 flex items-center justify-center rounded-xl text-sm font-medium transition-all <%= i === currentPage ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-200' : 'bg-white text-gray-600 hover:bg-emerald-50 border border-gray-100' %>">
+            <%= i %>
+          </a>
+        <% } %>
+      </div>
+      <% } %>
+      <% } %>
+
+      <% if (!gallery.length) { %>
+        <div class="text-center py-16">
+          <div class="text-5xl text-gray-300 mb-4"><i class="fas fa-images"></i></div>
+          <p class="text-gray-400 text-sm mb-2">কোনো ছবি নেই</p>
+          <p class="text-gray-400 text-xs">আপলোড বাটনে ক্লিক করে প্রথম ছবি আপলোড করুন</p>
+        </div>
+      <% } %>
+    </div>
+  </main>
+</div>
+
+<!-- Lightbox -->
+<div id="lightbox" class="glightbox-overlay" style="display:none" onclick="if(event.target===this)closeLightbox()">
+  <button class="glightbox-close" onclick="closeLightbox()">&times;</button>
+  <button class="glightbox-nav glightbox-prev" onclick="event.stopPropagation();moveLightbox(-1)"><i class="fas fa-chevron-left"></i></button>
+  <img id="lightboxImg" src="" style="max-width:90%;max-height:80%;border-radius:8px;box-shadow:0 25px 50px rgba(0,0,0,0.5)">
+  <button class="glightbox-nav glightbox-next" onclick="event.stopPropagation();moveLightbox(1)"><i class="fas fa-chevron-right"></i></button>
+  <div id="lightboxCaption" class="glightbox-caption" style="background:rgba(0,0,0,0.6);color:#fff;padding:8px 24px;border-radius:999px;position:absolute;bottom:25px;left:50%;transform:translateX(-50%);font-size:14px"></div>
+</div>
+
+<!-- Edit Modal -->
+<div class="gallery-edit-modal" id="editModal">
+  <div class="gallery-edit-modal-content">
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2"><span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm"><i class="fas fa-pen"></i></span>ছবি সম্পাদনা</h3>
+      <button id="editClose" class="w-8 h-8 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors flex items-center justify-center text-lg leading-none">&times;</button>
+    </div>
+    <form id="editForm" action="/admin/gallery/edit/" method="POST">
+      <input type="hidden" name="id" id="editId">
+      <div class="flex gap-6 mb-6">
+        <div class="w-32 h-24 rounded-xl overflow-hidden bg-gray-100 flex-shrink-0 border border-gray-200 shadow-sm" id="editImagePreviewWrap">
+          <img id="editImagePreview" src="" class="w-full h-full object-cover hidden">
+          <div class="w-full h-full flex items-center justify-center text-gray-300 text-2xl"><i class="fas fa-image"></i></div>
+        </div>
+        <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label class="text-xs font-semibold text-gray-600 mb-1 block">শিরোনাম</label>
+            <input type="text" name="title" id="editTitle" class="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm bg-gray-50 focus:bg-white focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none transition-all">
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-gray-600 mb-1 block">ক্যাটাগরি</label>
+            <select name="category" id="editCategory" class="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm bg-gray-50 focus:bg-white focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none transition-all">
+              <option value="Project Activity">প্রকল্প কার্যক্রম</option>
+              <option value="Training">প্রশিক্ষণ</option>
+              <option value="Workshop">ওয়ার্কশপ</option>
+              <option value="Meeting">সভা</option>
+              <option value="Awareness Campaign">সচেতনতা প্রচারণা</option>
+              <option value="Distribution">বিতরণ</option>
+              <option value="Event">ইভেন্ট</option>
+              <option value="Field Visit">ফিল্ড ভিজিট</option>
+              <option value="Volunteer Activity">স্বেচ্ছাসেবক কার্যক্রম</option>
+              <option value="Office Activity">অফিস কার্যক্রম</option>
+              <option value="other">অন্যান্য</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-gray-600 mb-1 block">প্রকল্প</label>
+            <select name="project_id" id="editProject" class="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm bg-gray-50 focus:bg-white focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none transition-all">
+              <option value="">প্রকল্প নির্বাচন</option>
+              <% (projects || []).forEach(p => { %>
+              <option value="<%= p.id %>"><%= p.title %></option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+        <div>
+          <label class="text-xs font-semibold text-gray-600 mb-1 block">সাল</label>
+          <input type="number" name="year" id="editYear" class="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm bg-gray-50 focus:bg-white focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none transition-all">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-gray-600 mb-1 block">স্ট্যাটাস</label>
+          <select name="status" id="editStatus" class="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm bg-gray-50 focus:bg-white focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none transition-all">
+            <option value="published">প্রকাশিত</option>
+            <option value="draft">খসড়া</option>
+            <option value="archived">আর্কাইভ</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-gray-600 mb-1 block">সাজেশন অর্ডার</label>
+          <input type="number" name="sort_order" id="editSortOrder" class="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm bg-gray-50 focus:bg-white focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none transition-all">
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="text-xs font-semibold text-gray-600 mb-1 block">ক্যাপশন</label>
+        <input type="text" name="caption" id="editCaption" class="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm bg-gray-50 focus:bg-white focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none transition-all">
+      </div>
+      <div class="mb-3">
+        <label class="text-xs font-semibold text-gray-600 mb-1 block">বিবরণ</label>
+        <textarea name="description" id="editDescription" rows="2" class="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm bg-gray-50 focus:bg-white focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none transition-all resize-none"></textarea>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+        <div>
+          <label class="text-xs font-semibold text-gray-600 mb-1 block">অবস্থান</label>
+          <input type="text" name="location" id="editLocation" class="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm bg-gray-50 focus:bg-white focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none transition-all">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-gray-600 mb-1 block">ফটোগ্রাফার</label>
+          <input type="text" name="photographer" id="editPhotographer" class="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm bg-gray-50 focus:bg-white focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none transition-all">
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="text-xs font-semibold text-gray-600 mb-1 block">ট্যাগস (কমা দিয়ে আলাদা)</label>
+        <input type="text" name="tags" id="editTags" class="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm bg-gray-50 focus:bg-white focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none transition-all">
+      </div>
+      <div class="mb-4">
+        <label class="text-xs font-semibold text-gray-600 mb-1 block">Alt Text (SEO)</label>
+        <input type="text" name="alt_text" id="editAltText" class="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm bg-gray-50 focus:bg-white focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 outline-none transition-all">
+      </div>
+      <div class="flex items-center gap-4 mb-4">
+        <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer select-none px-3.5 py-2 rounded-xl border border-gray-200 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all">
+          <input type="checkbox" name="featured" id="editFeatured" class="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"> ফিচার্ড হিসেবে চিহ্নিত করুন
+        </label>
+      </div>
+      <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
+        <button type="button" id="editCancel" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-sm font-medium transition-colors"><i class="fas fa-times ml-1.5"></i>বাতিল</button>
+        <button type="submit" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold transition-all shadow-lg shadow-emerald-200 hover:shadow-emerald-300"><i class="fas fa-save ml-1.5"></i>সংরক্ষণ করুন</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="/js/admin.js?v=7"></script>
+<script src="/js/admin-modern.js?v=1"></script>
+<script src="/js/admin-gallery.js"></script>
+<script>
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+const previewArea = document.getElementById('previewArea');
+const dropContent = document.getElementById('dropContent');
+const previewContainer = document.getElementById('previewContainer');
+const fileCount = document.getElementById('fileCount');
+const uploadActions = document.getElementById('uploadActions');
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => { e.preventDefault(); dropZone.classList.remove('dragover'); fileInput.files = e.dataTransfer.files; updatePreview(); });
+dropZone.addEventListener('click', e => { if (e.target.tagName !== 'BUTTON' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT') fileInput.click(); });
+fileInput.addEventListener('change', updatePreview);
+
+function updatePreview() {
+  const files = fileInput.files;
+  previewContainer.innerHTML = '';
+  if (files.length) {
+    dropContent.classList.add('hidden');
+    previewArea.classList.remove('hidden');
+    uploadActions.classList.remove('hidden');
+    fileCount.textContent = files.length;
+    Array.from(files).forEach(f => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const div = document.createElement('div');
+        div.className = 'relative';
+        div.innerHTML = '<img src="' + e.target.result + '" class="gallery-preview-img shadow-sm">';
+        previewContainer.appendChild(div);
+      };
+      reader.readAsDataURL(f);
+    });
+  } else { clearSelection(); }
+}
+
+function clearSelection() {
+  fileInput.value = '';
+  previewContainer.innerHTML = '';
+  dropContent.classList.remove('hidden');
+  previewArea.classList.add('hidden');
+  uploadActions.classList.add('hidden');
+}
+
+// Lightbox
+let currentLightboxIndex = 0;
+let lightboxImages = [];
+
+function openLightbox(src, caption) {
+  lightboxImages = Array.from(document.querySelectorAll('.gallery-card img[onclick^="openLightbox"]')).map(img => ({
+    src: img.src,
+    caption: img.getAttribute('data-caption') || ''
+  }));
+  currentLightboxIndex = lightboxImages.findIndex(img => img.src === src);
+  if (currentLightboxIndex === -1) {
+    lightboxImages = Array.from(document.querySelectorAll('.thumb, .gallery-card img')).map(img => ({
+      src: img.src,
+      caption: ''
+    }));
+    currentLightboxIndex = lightboxImages.findIndex(img => img.src === src);
+  }
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightboxCaption').textContent = caption;
+  document.getElementById('lightbox').style.display = 'flex';
+}
+
+function closeLightbox() { document.getElementById('lightbox').style.display = 'none'; }
+
+function moveLightbox(dir) {
+  currentLightboxIndex += dir;
+  if (currentLightboxIndex < 0) currentLightboxIndex = lightboxImages.length - 1;
+  if (currentLightboxIndex >= lightboxImages.length) currentLightboxIndex = 0;
+  const img = lightboxImages[currentLightboxIndex];
+  document.getElementById('lightboxImg').src = img.src;
+  document.getElementById('lightboxCaption').textContent = img.caption;
+}
+
+// Edit modal form submit
+document.addEventListener('DOMContentLoaded', function() {
+  const editFormEl = document.getElementById('editForm');
+  editFormEl.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const id = document.getElementById('editId').value;
+    editFormEl.action = '/admin/gallery/edit/' + id;
+    editFormEl.submit();
+  });
+});
+
+// Esc key for modals
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    document.getElementById('lightbox').style.display = 'none';
+    document.getElementById('editModal').classList.remove('active');
+  }
+});
+</script>
+</body>
+</html>

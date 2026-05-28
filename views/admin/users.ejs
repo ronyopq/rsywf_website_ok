@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ইউজার ব্যবস্থাপনা</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/css/tailwind.css">
+  <link rel="stylesheet" href="/css/custom.css?v=7">
+  <link rel="stylesheet" href="/css/admin-modern.css?v=1">
+</head>
+<body class="font-bengali bg-gray-50 admin-body">
+<div class="admin-toast" id="adminToast"><%= toastMsg || '' %></div>
+
+<%- include('../partials/admin-topbar', { pageTitle: 'ইউজার ব্যবস্থাপনা', sessionUser: user }) %>
+
+<div class="admin-layout">
+  <%- include('../partials/admin-sidebar', { currentPage: 'users' }) %>
+
+  <main class="admin-content">
+    <div class="admin-page-header flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+      <h1 class="text-xl lg:text-2xl font-bold text-gray-800"><i class="fas fa-user-shield ml-3 text-emerald-600"></i>ইউজার ব্যবস্থাপনা</h1>
+      <button class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-colors" onclick="openUserModal()"><i class="fas fa-plus ml-2"></i>নতুন ইউজার</button>
+    </div>
+
+    <!-- Users Table -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="bg-gray-50 border-b border-gray-100">
+              <th class="text-right px-4 py-3 font-semibold text-gray-600">#</th>
+              <th class="text-right px-4 py-3 font-semibold text-gray-600">ইউজারনেম</th>
+              <th class="text-right px-4 py-3 font-semibold text-gray-600">নাম</th>
+              <th class="text-right px-4 py-3 font-semibold text-gray-600">ভূমিকা</th>
+              <th class="text-right px-4 py-3 font-semibold text-gray-600">তৈরির তারিখ</th>
+              <th class="text-center px-4 py-3 font-semibold text-gray-600">অ্যাকশন</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (users && users.length) { %>
+              <% users.forEach((u, i) => { %>
+              <tr class="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
+                <td class="px-4 py-3 text-gray-500"><%= i + 1 %></td>
+                <td class="px-4 py-3 font-medium text-gray-800"><%= u.username %></td>
+                <td class="px-4 py-3 text-gray-600"><%= u.name || '-' %></td>
+                <td class="px-4 py-3">
+                  <% if (u.role === 'super_admin') { %>
+                    <span class="px-2.5 py-1 bg-red-50 text-red-700 rounded-lg text-xs font-medium">super_admin</span>
+                  <% } else if (u.role === 'editor') { %>
+                    <span class="px-2.5 py-1 bg-blue-50 text-blue-700 rounded-lg text-xs font-medium">editor</span>
+                  <% } else { %>
+                    <span class="px-2.5 py-1 bg-gray-50 text-gray-600 rounded-lg text-xs font-medium"><%= u.role || 'N/A' %></span>
+                  <% } %>
+                </td>
+                <td class="px-4 py-3 text-gray-500 text-xs"><%= u.createdAt ? new Date(u.createdAt).toLocaleDateString('bn-BD') : '-' %></td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center justify-center gap-2">
+                    <button onclick="openUserModal(<%= u.id %>)" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-medium hover:bg-emerald-100 transition-colors"><i class="fas fa-pen ml-1"></i>সম্পাদনা</button>
+                    <% if (u.id !== currentUserId) { %>
+                    <form action="/admin/users/delete/<%= u.id %>" method="POST" style="display:inline;">
+                      <button type="button" class="px-3 py-1.5 bg-red-50 text-red-700 rounded-lg text-xs font-medium hover:bg-red-100 transition-colors" data-confirm="<%= u.username %>-কে মুছবেন?"><i class="fas fa-trash ml-1"></i>মুছুন</button>
+                    </form>
+                    <% } %>
+                  </div>
+                </td>
+              </tr>
+              <% }) %>
+            <% } else { %>
+              <tr><td colspan="6" class="px-4 py-10 text-center text-gray-400">কোনো ইউজার নেই</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- User Modal -->
+<div id="userModal" class="fixed inset-0 z-50 hidden bg-black/40 flex items-center justify-center p-4" onclick="if(event.target===this)closeUserModal()">
+  <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between p-6 border-b border-gray-100">
+      <h2 class="text-lg font-bold text-gray-800" id="userModalTitle"><i class="fas fa-user-plus ml-2 text-emerald-600"></i>নতুন ইউজার</h2>
+      <button onclick="closeUserModal()" class="w-8 h-8 rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center text-gray-400"><i class="fas fa-times"></i></button>
+    </div>
+    <form id="userForm" action="/admin/users/create" method="POST" class="p-6 space-y-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">ইউজারনেম *</label>
+          <input type="text" name="username" id="fUsername" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">নাম *</label>
+          <input type="text" name="name" id="fName" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">পাসওয়ার্ড <span id="pwLabel" class="text-gray-400 text-xs font-normal">*</span></label>
+          <input type="password" name="password" id="fPassword" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">ভূমিকা</label>
+          <select name="role" id="fRole" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white">
+            <option value="editor">editor</option>
+            <option value="moderator">moderator</option>
+            <option value="super_admin">super_admin</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex gap-3 pt-2">
+        <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-colors"><i class="fas fa-save ml-2"></i>সংরক্ষণ</button>
+        <button type="button" onclick="closeUserModal()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 px-5 py-2.5 rounded-xl text-sm font-medium transition-colors">বাতিল</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <div class="text-5xl mb-3">⚠️</div>
+    <h3 class="text-lg font-bold text-gray-800 mb-2">নিশ্চিত করুন</h3>
+    <p class="text-gray-500 text-sm mb-6" id="confirmMsg">আপনি কি নিশ্চিত?</p>
+    <div class="flex gap-3 justify-center">
+      <button class="bg-red-500 hover:bg-red-600 text-white px-6 py-2.5 rounded-xl text-sm font-medium transition-colors" id="confirmYes">হ্যাঁ</button>
+      <button class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2.5 rounded-xl text-sm font-medium transition-colors" id="confirmNo">বাতিল</button>
+    </div>
+  </div>
+</div>
+<script src="/js/admin.js?v=7"></script>
+<script src="/js/admin-modern.js?v=1"></script>
+<script>
+const usersData = <%- JSON.stringify(users || []) %>;
+const userModal = document.getElementById('userModal');
+const userForm = document.getElementById('userForm');
+const userModalTitle = document.getElementById('userModalTitle');
+const fUsername = document.getElementById('fUsername');
+const fName = document.getElementById('fName');
+const fPassword = document.getElementById('fPassword');
+const fRole = document.getElementById('fRole');
+const pwLabel = document.getElementById('pwLabel');
+
+function openUserModal(id) {
+  if (id) {
+    const u = usersData.find(x => x.id === id);
+    if (!u) return;
+    userModalTitle.innerHTML = '<i class="fas fa-pen ml-2 text-emerald-600"></i>ইউজার সম্পাদনা';
+    userForm.action = '/admin/users/edit/' + id;
+    fUsername.value = u.username;
+    fName.value = u.name || '';
+    fPassword.value = '';
+    fPassword.required = false;
+    pwLabel.textContent = '(ফাঁকা রাখলে অপরিবর্তিত)';
+    fRole.value = u.role || 'editor';
+  } else {
+    userModalTitle.innerHTML = '<i class="fas fa-user-plus ml-2 text-emerald-600"></i>নতুন ইউজার';
+    userForm.action = '/admin/users/create';
+    fUsername.value = '';
+    fName.value = '';
+    fPassword.value = '';
+    fPassword.required = true;
+    pwLabel.textContent = '*';
+    fRole.value = 'editor';
+  }
+  userModal.classList.remove('hidden');
+}
+
+function closeUserModal() {
+  userModal.classList.add('hidden');
+}
+
+const toast = document.getElementById('adminToast');
+if (toast && toast.textContent.trim()) { toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 4000); }
+</script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<%- include('partials/header', { currentPage: 'নেবুলাইজার' }) %>
+
+<section class="relative bg-gradient-to-r from-purple-700 to-purple-600 py-14 lg:py-20">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <div class="w-20 h-20 mx-auto bg-white/20 rounded-full flex items-center justify-center mb-4">
+      <i class="fas fa-lungs text-white text-4xl"></i>
+    </div>
+    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-3">ফ্রি নেবুলাইজার সেবা</h1>
+    <p class="text-purple-100 text-lg max-w-2xl mx-auto">শ্বাসকষ্ট রোগীদের জন্য বিনামূল্যে নেবুলাইজার সরবরাহ</p>
+  </div>
+</section>
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+  <!-- Info Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+    <div class="bg-white rounded-2xl shadow-md hover:shadow-xl transition-shadow p-8 text-center border border-gray-100">
+      <div class="w-16 h-16 mx-auto bg-emerald-100 rounded-2xl flex items-center justify-center mb-4">
+        <i class="fas fa-clock text-emerald-600 text-3xl"></i>
+      </div>
+      <h3 class="text-xl font-bold text-gray-800 mb-2">২৪/৭ সেবা</h3>
+      <p class="text-gray-600">যেকোনো সময় নেবুলাইজার নেওয়ার জন্য আমাদের সাথে যোগাযোগ করুন</p>
+    </div>
+    <div class="bg-white rounded-2xl shadow-md hover:shadow-xl transition-shadow p-8 text-center border border-gray-100">
+      <div class="w-16 h-16 mx-auto bg-orange-100 rounded-2xl flex items-center justify-center mb-4">
+        <i class="fas fa-truck text-orange-500 text-3xl"></i>
+      </div>
+      <h3 class="text-xl font-bold text-gray-800 mb-2">ফ্রি ডেলিভারি</h3>
+      <p class="text-gray-600">বিনামূল্যে বাসায় পৌঁছে দেওয়া হয় নেবুলাইজার মেশিন</p>
+    </div>
+    <div class="bg-white rounded-2xl shadow-md hover:shadow-xl transition-shadow p-8 text-center border border-gray-100">
+      <div class="w-16 h-16 mx-auto bg-purple-100 rounded-2xl flex items-center justify-center mb-4">
+        <i class="fas fa-hand-holding-heart text-purple-600 text-3xl"></i>
+      </div>
+      <h3 class="text-xl font-bold text-gray-800 mb-2">বিনামূল্যে</h3>
+      <p class="text-gray-600">সম্পূর্ণ বিনামূল্যে এই সেবা প্রদান করা হয়</p>
+    </div>
+  </div>
+
+  <!-- Contact & CTA -->
+  <div class="bg-gradient-to-r from-purple-600 to-purple-500 rounded-2xl shadow-lg p-8 sm:p-10 lg:p-12 text-center text-white mb-8">
+    <h2 class="text-2xl sm:text-3xl font-bold mb-4">নেবুলাইজারের প্রয়োজন?</h2>
+    <p class="text-purple-100 text-lg mb-6">নিচের নম্বরে কল করে আমাদের জানান। আমরা দ্রুত ব্যবস্থা নেবো।</p>
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
+      <div class="bg-white/20 rounded-xl px-6 py-3 flex items-center gap-3">
+        <i class="fas fa-phone text-xl"></i>
+        <span class="text-xl font-bold dir-ltr"><%= settings.phone || '০১৭০০-০০০০০০' %></span>
+      </div>
+      <div class="bg-white/20 rounded-xl px-6 py-3 flex items-center gap-3">
+        <i class="fas fa-envelope text-xl"></i>
+        <span><%= settings.email || 'info@rsywf.org' %></span>
+      </div>
+    </div>
+    <a href="tel:<%= settings.phone || '01700000000' %>" class="inline-flex items-center gap-3 px-8 py-4 bg-white text-purple-700 font-bold text-xl rounded-xl no-underline hover:bg-purple-50 transition-colors shadow-lg">
+      <i class="fas fa-phone-alt"></i> এখনই কল করুন
+    </a>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow-md border border-gray-100 p-8 sm:p-10">
+    <h3 class="text-2xl font-bold text-gray-800 mb-4">সেবা সম্পর্কে বিস্তারিত</h3>
+    <ul class="space-y-3 text-gray-600 text-lg">
+      <li class="flex items-start gap-3"><i class="fas fa-check-circle text-emerald-600 mt-1"></i>শ্বাসকষ্ট ও অ্যাজমা রোগীদের জন্য এই সেবা।</li>
+      <li class="flex items-start gap-3"><i class="fas fa-check-circle text-emerald-600 mt-1"></i>নেবুলাইজার মেশিন ফেরত দেওয়া বাধ্যতামূলক।</li>
+      <li class="flex items-start gap-3"><i class="fas fa-check-circle text-emerald-600 mt-1"></i>সেবা নিতে পূর্বে ফোন করে নিশ্চিত হয়ে নিন।</li>
+      <li class="flex items-start gap-3"><i class="fas fa-check-circle text-emerald-600 mt-1"></i>আমাদের সেবা সম্পূর্ণ বিনামূল্যে ও জরুরি ভিত্তিতে।</li>
+    </ul>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

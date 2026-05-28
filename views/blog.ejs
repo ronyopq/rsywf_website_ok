@@ -1,0 +1,48 @@
+<%- include('partials/header', { currentPage: 'blog' }) %>
+
+<!-- Page Banner -->
+<section class="bg-gradient-to-r from-emerald-800 to-emerald-600 text-white py-16 lg:py-24">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4">আমাদের ব্লগ</h1>
+    <p class="text-lg text-emerald-100">সাম্প্রতিক নিউজ ও আপডেট</p>
+  </div>
+</section>
+
+<!-- Blog List -->
+<section class="py-16 lg:py-24">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <% if (blogs.length) { %>
+    <div class="space-y-8">
+      <% blogs.forEach(b => { %>
+      <a href="/blog/<%= b.id %>" class="block no-underline">
+        <div class="bg-white rounded-2xl shadow-md hover:shadow-lg transition-shadow overflow-hidden flex flex-col sm:flex-row">
+          <div class="flex-1 p-6 lg:p-8 order-2 sm:order-1">
+            <div class="flex flex-wrap items-center gap-3 mb-3">
+              <span class="text-gray-500 text-sm"><i class="far fa-calendar ml-1"></i><%= new Date(b.createdAt).toLocaleDateString('bn-BD') %></span>
+              <% if (b.category) { %><span class="bg-emerald-100 text-emerald-700 text-xs font-semibold px-3 py-1 rounded-full"><%= b.category %></span><% } %>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2"><%= b.title %></h3>
+            <p class="text-gray-600 text-sm leading-relaxed mb-4"><%= b.summary || b.content %></p>
+            <span class="inline-flex items-center gap-2 text-emerald-600 font-semibold text-sm hover:text-emerald-700 transition-colors">
+              আরও পড়ুন <i class="fas fa-arrow-left text-xs"></i>
+            </span>
+          </div>
+          <% if (b.image) { %>
+          <div class="sm:w-56 lg:w-72 h-52 sm:h-auto order-1 sm:order-2 flex-shrink-0">
+            <img class="w-full h-full object-cover" src="<%= b.image %>" alt="<%= b.title %>">
+          </div>
+          <% } %>
+        </div>
+      </a>
+      <% }) %>
+    </div>
+    <% } else { %>
+    <div class="text-center py-16">
+      <i class="fas fa-newspaper text-5xl text-gray-300 mb-4"></i>
+      <p class="text-gray-400 text-lg">কোনো ব্লগ পোস্ট এখনো যোগ করা হয়নি</p>
+    </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,164 @@
+<%- include('partials/header', { currentPage: 'volunteer-detail' }) %>
+
+<section class="relative overflow-hidden bg-gradient-to-br from-emerald-900 via-emerald-700 to-teal-600 py-16 lg:py-24">
+  <div class="absolute inset-0 opacity-10"><div class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full blur-3xl"></div><div class="absolute -bottom-24 -left-24 w-80 h-80 bg-emerald-300 rounded-full blur-3xl"></div></div>
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
+    <div class="inline-flex items-center gap-2 px-5 py-2 bg-white/10 backdrop-blur rounded-full text-sm text-emerald-100 mb-5 border border-white/10"><i class="fas fa-hand-holding-heart"></i> ভলেন্টিয়া</div>
+    <div class="mb-5">
+      <div class="w-72 h-80 mx-auto rounded-2xl border-4 border-white/30 overflow-hidden shadow-xl">
+        <% if (volunteer.photo || volunteer.image) { %>
+        <img class="w-full h-full object-cover" src="<%= volunteer.photo || volunteer.image %>" alt="<%= volunteer.name %>">
+        <% } else { %>
+        <div class="w-full h-full bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center">
+          <span class="text-6xl lg:text-7xl font-bold text-white"><%= volunteer.name.charAt(0) %></span>
+        </div>
+        <% } %>
+      </div>
+    </div>
+    <a href="/volunteers" class="inline-flex items-center gap-1.5 px-4 py-2 bg-white/15 backdrop-blur rounded-xl text-xs text-white/90 hover:bg-white/25 transition-colors no-underline mb-4 border border-white/10">
+      <i class="fas fa-arrow-right text-xs"></i> সকল স্বেচ্ছাসেবক
+    </a>
+    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-2"><%= volunteer.name %></h1>
+    <% if (volunteer.occupation || volunteer.profession) { %><p class="text-emerald-100/80 text-base"><%= volunteer.occupation || volunteer.profession %></p><% } %>
+    <% if (volunteer.volunteer_id) { %><p class="text-emerald-100/60 text-sm mt-1 font-mono"><%= volunteer.volunteer_id %></p><% } %>
+  </div>
+</section>
+
+<section class="py-12 lg:py-16">
+  <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8 space-y-4">
+
+      <!-- Volunteer ID -->
+      <% if (volunteer.volunteer_id) { %>
+      <div class="flex items-center gap-4 p-4 bg-emerald-50/50 rounded-xl">
+        <div class="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-id-badge text-emerald-600 text-sm"></i></div>
+        <div><p class="text-xs text-gray-400 mb-0.5">ভলেন্টিয়া আইডি</p><p class="text-sm font-bold text-emerald-700 font-mono"><%= volunteer.volunteer_id %></p></div>
+      </div>
+      <% } %>
+
+      <!-- Phone -->
+      <div class="flex items-center gap-4 p-4 bg-emerald-50/50 rounded-xl">
+        <div class="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-phone text-emerald-600 text-sm"></i></div>
+        <div class="flex-1 min-w-0">
+          <p class="text-xs text-gray-400 mb-0.5">মোবাইল নম্বর</p>
+          <button id="phoneRevealBtn" class="text-sm font-semibold text-emerald-700 bg-emerald-100 hover:bg-emerald-200 px-4 py-1.5 rounded-lg transition-colors cursor-pointer whitespace-nowrap flex items-center gap-2">
+            <i class="fas fa-eye"></i> দেখুন
+          </button>
+          <p id="phoneDisplay" class="text-sm font-semibold text-gray-700 dir-ltr text-left hidden"><%= volunteer.mobile || volunteer.phone %></p>
+          <div id="phoneConfirm" class="hidden mt-2">
+            <p class="text-xs text-gray-500 mb-2">ফোন নম্বর দেখতে নিশ্চিত করুন</p>
+            <div class="flex gap-2">
+              <button onclick="revealPhone()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer"><i class="fas fa-check ml-1"></i>দেখান</button>
+              <button onclick="cancelPhone()" class="bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer">বাতিল</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Education -->
+      <% if (volunteer.education) { %>
+      <div class="flex items-center gap-4 p-4 bg-blue-50/50 rounded-xl">
+        <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-graduation-cap text-blue-600 text-sm"></i></div>
+        <div><p class="text-xs text-gray-400 mb-0.5">শিক্ষাগত যোগ্যতা</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.education %></p></div>
+      </div>
+      <% } %>
+
+      <!-- Profession -->
+      <% if (volunteer.occupation || volunteer.profession) { %>
+      <div class="flex items-center gap-4 p-4 bg-orange-50/50 rounded-xl">
+        <div class="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-briefcase text-orange-600 text-sm"></i></div>
+        <div><p class="text-xs text-gray-400 mb-0.5">পেশা</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.occupation || volunteer.profession %></p></div>
+      </div>
+      <% } %>
+
+      <!-- Skills -->
+      <% if (volunteer.skills) { %>
+      <div class="flex items-center gap-4 p-4 bg-yellow-50/50 rounded-xl">
+        <div class="w-10 h-10 bg-yellow-100 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-star text-yellow-600 text-sm"></i></div>
+        <div><p class="text-xs text-gray-400 mb-0.5">দক্ষতা</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.skills %></p></div>
+      </div>
+      <% } %>
+
+      <!-- Blood Group -->
+      <% if (volunteer.blood_group || volunteer.bloodGroup) { %>
+      <div class="flex items-center gap-4 p-4 bg-red-50/50 rounded-xl">
+        <div class="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-droplet text-red-500 text-sm"></i></div>
+        <div><p class="text-xs text-gray-400 mb-0.5">রক্তের গ্রুপ</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.blood_group || volunteer.bloodGroup %></p></div>
+      </div>
+      <% } %>
+
+      <!-- Date of Birth -->
+      <% if (volunteer.date_of_birth || volunteer.dateOfBirth) { %>
+      <div class="flex items-center gap-4 p-4 bg-purple-50/50 rounded-xl">
+        <div class="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-cake-candles text-purple-600 text-sm"></i></div>
+        <div><p class="text-xs text-gray-400 mb-0.5">জন্ম তারিখ</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.date_of_birth || volunteer.dateOfBirth %></p></div>
+      </div>
+      <% } %>
+
+      <!-- Gender -->
+      <% if (volunteer.gender) { %>
+      <div class="flex items-center gap-4 p-4 bg-rose-50/50 rounded-xl">
+        <div class="w-10 h-10 bg-rose-100 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-venus-mars text-rose-500 text-sm"></i></div>
+        <div><p class="text-xs text-gray-400 mb-0.5">লিঙ্গ</p><p class="text-sm font-semibold text-gray-700"><%= {male:'পুরুষ',female:'নারী',other:'অন্যান্য'}[volunteer.gender] || volunteer.gender %></p></div>
+      </div>
+      <% } %>
+
+      <!-- NID -->
+      <% if (volunteer.nid_or_birth_certificate || volunteer.nid) { %>
+      <div class="flex items-center gap-4 p-4 bg-gray-50/50 rounded-xl">
+        <div class="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-id-card text-gray-600 text-sm"></i></div>
+        <div><p class="text-xs text-gray-400 mb-0.5">এনআইডি/জন্ম সনদ</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.nid_or_birth_certificate || volunteer.nid %></p></div>
+      </div>
+      <% } %>
+
+      <!-- Address -->
+      <% if (volunteer.present_address || volunteer.address) { %>
+      <div class="flex items-center gap-4 p-4 bg-teal-50/50 rounded-xl">
+        <div class="w-10 h-10 bg-teal-100 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-location-dot text-teal-600 text-sm"></i></div>
+        <div><p class="text-xs text-gray-400 mb-0.5">ঠিকানা</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.present_address || volunteer.address %></p></div>
+      </div>
+      <% } %>
+
+      <!-- Emergency Contact -->
+      <% if (volunteer.emergency_contact_name || volunteer.emergencyContact) { %>
+      <div class="flex items-center gap-4 p-4 bg-amber-50/50 rounded-xl">
+        <div class="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-phone-plus text-amber-600 text-sm"></i></div>
+        <div><p class="text-xs text-gray-400 mb-0.5">জরুরি যোগাযোগ</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.emergency_contact_name || volunteer.emergencyContact || '' %> <%= volunteer.emergency_contact_mobile ? ' - ' + volunteer.emergency_contact_mobile : '' %></p></div>
+      </div>
+      <% } %>
+
+      <!-- Facebook -->
+      <% if (volunteer.facebook) { %>
+      <div class="flex items-center gap-4 p-4 bg-sky-50/50 rounded-xl">
+        <div class="w-10 h-10 bg-sky-100 rounded-xl flex items-center justify-center shrink-0"><i class="fab fa-facebook text-sky-600 text-sm"></i></div>
+        <div><p class="text-xs text-gray-400 mb-0.5">ফেসবুক</p><a href="<%= volunteer.facebook %>" target="_blank" class="text-sm font-semibold text-sky-700 hover:underline break-all"><%= volunteer.facebook %></a></div>
+      </div>
+      <% } %>
+
+    </div>
+
+  </div>
+</section>
+
+<script>
+let revealStep = 0;
+const phoneBtn = document.getElementById('phoneRevealBtn');
+const phoneConfirm = document.getElementById('phoneConfirm');
+const phoneDisplay = document.getElementById('phoneDisplay');
+
+phoneBtn.addEventListener('click', () => {
+  phoneConfirm.classList.remove('hidden');
+  phoneBtn.classList.add('hidden');
+});
+
+function revealPhone() {
+  phoneConfirm.classList.add('hidden');
+  phoneDisplay.classList.remove('hidden');
+}
+function cancelPhone() {
+  phoneConfirm.classList.add('hidden');
+  phoneBtn.classList.remove('hidden');
+}
+</script>
+
+<%- include('partials/footer') %>

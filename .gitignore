@@ -1,0 +1,15 @@
+node_modules/
+.env
+public/uploads/**
+chrome/
+zips/
+*.zip
+*.log
+test*.pdf
+data/users.json
+data/analytics.json
+data/activities.json
+data/notifications.json
+data/donor-registrations.json
+.DS_Store
+Thumbs.db

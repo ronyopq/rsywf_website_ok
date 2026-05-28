@@ -1,0 +1,79 @@
+<%- include('partials/header', { currentPage: 'events' }) %>
+
+<%
+const months = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const days = ['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+const d = new Date(event.date);
+const typeLabels = {general:'সাধারণ',special:'বিশেষ',workshop:'কর্মশালা',campaign:'ক্যাম্পেইন',meeting:'সভা'};
+const typeIcons = {general:'fa-calendar',special:'fa-star',workshop:'fa-chalkboard-user',campaign:'fa-bullhorn',meeting:'fa-handshake'};
+%>
+
+<section class="bg-gradient-to-r from-emerald-800 to-emerald-600 text-white overflow-hidden">
+  <div class="absolute inset-0 hero-pattern opacity-20"></div>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 relative">
+    <a href="/events" class="inline-flex items-center gap-2 text-emerald-200 hover:text-white mb-6 transition-colors no-underline">
+      <i class="fas fa-arrow-right"></i> ইভেন্টে ফিরে যান
+    </a>
+    <div class="flex items-center gap-3 mb-4">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-white/20 text-white">
+        <i class="fas <%= typeIcons[event.type] || 'fa-calendar' %>"></i> <%= typeLabels[event.type] || event.type %>
+      </span>
+      <span class="text-sm text-emerald-200"><i class="far fa-calendar-alt ml-1"></i><%= days[d.getDay()] %>, <%= d.getDate() %> <%= months[d.getMonth()] %> <%= d.getFullYear() %></span>
+    </div>
+    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight"><%= event.title %></h1>
+  </div>
+</section>
+
+<section class="py-16 lg:py-24">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 lg:p-10">
+      <div class="flex flex-wrap gap-6 mb-8 pb-8 border-b border-gray-100">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center">
+            <i class="fas fa-calendar-alt text-emerald-600 text-xl"></i>
+          </div>
+          <div>
+            <div class="text-xs text-gray-400">তারিখ</div>
+            <div class="text-sm font-semibold text-gray-800"><%= days[d.getDay()] %>, <%= d.getDate() %> <%= months[d.getMonth()] %> <%= d.getFullYear() %></div>
+          </div>
+        </div>
+        <% if (event.time) { %>
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center">
+            <i class="fas fa-clock text-emerald-600 text-xl"></i>
+          </div>
+          <div>
+            <div class="text-xs text-gray-400">সময়</div>
+            <div class="text-sm font-semibold text-gray-800"><%= event.time %></div>
+          </div>
+        </div>
+        <% } %>
+        <% if (event.location) { %>
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-orange-50 flex items-center justify-center">
+            <i class="fas fa-location-dot text-orange-500 text-xl"></i>
+          </div>
+          <div>
+            <div class="text-xs text-gray-400">অবস্থান</div>
+            <div class="text-sm font-semibold text-gray-800"><%= event.location %></div>
+          </div>
+        </div>
+        <% } %>
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center">
+            <i class="fas <%= typeIcons[event.type] || 'fa-calendar' %> text-purple-600 text-xl"></i>
+          </div>
+          <div>
+            <div class="text-xs text-gray-400">ধরন</div>
+            <div class="text-sm font-semibold text-gray-800"><%= typeLabels[event.type] || event.type %></div>
+          </div>
+        </div>
+      </div>
+      <div class="prose prose-lg max-w-none text-gray-700 leading-relaxed whitespace-pre-line">
+        <%= event.description %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

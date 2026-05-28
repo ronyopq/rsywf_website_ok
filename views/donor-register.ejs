@@ -1,0 +1,221 @@
+<%- include('partials/header', { currentPage: 'donor-register' }) %>
+
+<section class="relative overflow-hidden bg-gradient-to-br from-red-700 via-red-600 to-rose-700 py-16 lg:py-24">
+  <div class="absolute inset-0 opacity-10"><div class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full blur-3xl"></div><div class="absolute -bottom-24 -left-24 w-80 h-80 bg-red-300 rounded-full blur-3xl"></div></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
+    <div class="inline-flex items-center gap-2 px-5 py-2 bg-white/10 backdrop-blur rounded-full text-sm text-red-100 mb-5 border border-white/10"><i class="fas fa-droplet"></i> রক্তদাতা</div>
+    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">রক্তদাতা নিবন্ধন</h1>
+    <p class="text-lg text-red-100/80">এক ফোঁটা রক্ত বাঁচাতে পারে একটি জীবন</p>
+  </div>
+</section>
+
+<section class="py-16 lg:py-20 bg-gradient-to-b from-gray-50 to-white">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="bg-white rounded-2xl shadow-md border border-gray-100 p-6 sm:p-8 lg:p-10">
+      <div class="flex items-center gap-3 pb-6 mb-6 border-b border-gray-100">
+        <div class="w-12 h-12 bg-red-100 rounded-2xl flex items-center justify-center shrink-0">
+          <i class="fas fa-droplet text-red-600 text-xl"></i>
+        </div>
+        <div>
+          <h2 class="text-xl lg:text-2xl font-bold text-gray-800">আপনার তথ্য দিন</h2>
+          <p class="text-sm text-gray-400"><span class="text-red-500">*</span> চিহ্নিত ফিল্ডগুলো অবশ্যই পূরণ করুন</p>
+        </div>
+      </div>
+
+      <form action="/donor/register" method="POST" enctype="multipart/form-data" class="space-y-6">
+        <!-- Photo -->
+        <div>
+          <label class="block text-gray-700 font-semibold mb-3 text-sm">ছবি</label>
+          <label for="photoInput" class="group relative block w-full border-2 border-dashed border-gray-300 rounded-2xl p-6 cursor-pointer hover:border-red-400 hover:bg-red-50/30 transition-all duration-200" id="uploadArea">
+            <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" id="photoInput" class="hidden">
+            <div class="flex flex-col items-center gap-3" id="uploadPlaceholder">
+              <div class="w-14 h-14 bg-gray-100 rounded-2xl flex items-center justify-center group-hover:bg-red-100 transition-colors">
+                <i class="fas fa-camera text-gray-300 text-2xl group-hover:text-red-500 transition-colors"></i>
+              </div>
+              <div class="text-center">
+                <p class="text-sm font-semibold text-gray-600 group-hover:text-red-600 transition-colors">ছবি আপলোড করুন</p>
+                <p class="text-xs text-gray-400 mt-1">JPG, PNG, WEBP (সর্বোচ্চ ২MB)</p>
+              </div>
+            </div>
+            <div class="hidden flex items-center gap-4" id="uploadPreviewWrap">
+              <div class="w-20 h-20 rounded-xl overflow-hidden border border-gray-200 shrink-0">
+                <img id="photoPreview" class="w-full h-full object-cover">
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-semibold text-gray-700 truncate" id="fileName"></p>
+                <p class="text-xs text-gray-400 mt-0.5" id="fileSize"></p>
+              </div>
+              <button type="button" id="removePhoto" class="w-9 h-9 bg-red-50 hover:bg-red-100 rounded-xl flex items-center justify-center text-red-400 hover:text-red-600 transition-colors shrink-0 cursor-pointer">
+                <i class="fas fa-trash-alt text-xs"></i>
+              </button>
+            </div>
+          </label>
+          <% if (errors.photo) { %><p class="text-red-500 text-xs mt-1"><%= errors.photo %></p><% } %>
+        </div>
+
+        <!-- Name -->
+        <div class="grid sm:grid-cols-2 gap-5">
+          <div>
+            <label class="block text-gray-700 font-semibold mb-2 text-sm"><i class="fas fa-user ml-1.5 text-red-500"></i>নাম <span class="text-red-500">*</span></label>
+            <input type="text" name="name" required value="<%= formData ? formData.name : '' %>" class="w-full px-4 py-3.5 rounded-xl border <%= errors.name ? 'border-red-400' : 'border-gray-200' %> focus:border-red-400 focus:ring-3 focus:ring-red-100 outline-none transition-all text-base bg-gray-50/50">
+            <% if (errors.name) { %><p class="text-red-500 text-xs mt-1"><%= errors.name %></p><% } %>
+          </div>
+          <div>
+            <label class="block text-gray-700 font-semibold mb-2 text-sm"><i class="fas fa-phone ml-1.5 text-red-500"></i>মোবাইল <span class="text-red-500">*</span></label>
+            <input type="text" name="mobile" required value="<%= formData ? formData.mobile : '' %>" class="w-full px-4 py-3.5 rounded-xl border <%= errors.mobile ? 'border-red-400' : 'border-gray-200' %> focus:border-red-400 focus:ring-3 focus:ring-red-100 outline-none transition-all text-base bg-gray-50/50" dir="ltr">
+            <% if (errors.mobile) { %><p class="text-red-500 text-xs mt-1"><%= errors.mobile %></p><% } %>
+          </div>
+        </div>
+
+        <!-- Father & Mother -->
+        <div class="grid sm:grid-cols-2 gap-5">
+          <div>
+            <label class="block text-gray-700 font-semibold mb-2 text-sm"><i class="fas fa-user ml-1.5 text-red-500"></i>পিতার নাম</label>
+            <input type="text" name="father_name" value="<%= formData ? formData.father_name : '' %>" class="w-full px-4 py-3.5 rounded-xl border border-gray-200 focus:border-red-400 focus:ring-3 focus:ring-red-100 outline-none transition-all text-base bg-gray-50/50">
+          </div>
+          <div>
+            <label class="block text-gray-700 font-semibold mb-2 text-sm"><i class="fas fa-user ml-1.5 text-red-500"></i>মাতার নাম</label>
+            <input type="text" name="mother_name" value="<%= formData ? formData.mother_name : '' %>" class="w-full px-4 py-3.5 rounded-xl border border-gray-200 focus:border-red-400 focus:ring-3 focus:ring-red-100 outline-none transition-all text-base bg-gray-50/50">
+          </div>
+        </div>
+
+        <!-- DOB, Gender, Blood Group -->
+        <div class="grid sm:grid-cols-3 gap-5">
+          <div>
+            <label class="block text-gray-700 font-semibold mb-2 text-sm"><i class="fas fa-cake-candles ml-1.5 text-red-500"></i>জন্ম তারিখ</label>
+            <input type="date" name="date_of_birth" value="<%= formData ? formData.date_of_birth : '' %>" class="w-full px-4 py-3.5 rounded-xl border <%= errors.date_of_birth ? 'border-red-400' : 'border-gray-200' %> focus:border-red-400 focus:ring-3 focus:ring-red-100 outline-none transition-all text-base bg-gray-50/50">
+            <% if (errors.date_of_birth) { %><p class="text-red-500 text-xs mt-1"><%= errors.date_of_birth %></p><% } %>
+          </div>
+          <div>
+            <label class="block text-gray-700 font-semibold mb-2 text-sm"><i class="fas fa-venus-mars ml-1.5 text-red-500"></i>লিঙ্গ <span class="text-red-500">*</span></label>
+            <select name="gender" required class="w-full px-4 py-3.5 rounded-xl border <%= errors.gender ? 'border-red-400' : 'border-gray-200' %> focus:border-red-400 focus:ring-3 focus:ring-red-100 outline-none transition-all text-base bg-gray-50/50">
+              <option value="">— নির্বাচন করুন —</option>
+              <option value="male" <%= formData && formData.gender === 'male' ? 'selected' : '' %>>পুরুষ</option>
+              <option value="female" <%= formData && formData.gender === 'female' ? 'selected' : '' %>>নারী</option>
+              <option value="other" <%= formData && formData.gender === 'other' ? 'selected' : '' %>>অন্যান্য</option>
+            </select>
+            <% if (errors.gender) { %><p class="text-red-500 text-xs mt-1"><%= errors.gender %></p><% } %>
+          </div>
+          <div>
+            <label class="block text-gray-700 font-semibold mb-2 text-sm"><i class="fas fa-droplet ml-1.5 text-red-500"></i>রক্তের গ্রুপ <span class="text-red-500">*</span></label>
+            <select name="blood_group" required class="w-full px-4 py-3.5 rounded-xl border <%= errors.blood_group ? 'border-red-400' : 'border-gray-200' %> focus:border-red-400 focus:ring-3 focus:ring-red-100 outline-none transition-all text-base bg-gray-50/50">
+              <option value="">— নির্বাচন করুন —</option>
+              <option value="A+" <%= formData && formData.blood_group === 'A+' ? 'selected' : '' %>>A+</option>
+              <option value="A-" <%= formData && formData.blood_group === 'A-' ? 'selected' : '' %>>A-</option>
+              <option value="B+" <%= formData && formData.blood_group === 'B+' ? 'selected' : '' %>>B+</option>
+              <option value="B-" <%= formData && formData.blood_group === 'B-' ? 'selected' : '' %>>B-</option>
+              <option value="AB+" <%= formData && formData.blood_group === 'AB+' ? 'selected' : '' %>>AB+</option>
+              <option value="AB-" <%= formData && formData.blood_group === 'AB-' ? 'selected' : '' %>>AB-</option>
+              <option value="O+" <%= formData && formData.blood_group === 'O+' ? 'selected' : '' %>>O+</option>
+              <option value="O-" <%= formData && formData.blood_group === 'O-' ? 'selected' : '' %>>O-</option>
+            </select>
+            <% if (errors.blood_group) { %><p class="text-red-500 text-xs mt-1"><%= errors.blood_group %></p><% } %>
+          </div>
+        </div>
+
+        <!-- Age, Weight -->
+        <div class="grid sm:grid-cols-2 gap-5">
+          <div>
+            <label class="block text-gray-700 font-semibold mb-2 text-sm"><i class="fas fa-calendar ml-1.5 text-red-500"></i>বয়স</label>
+            <input type="number" name="age" min="18" max="65" value="<%= formData ? formData.age : '' %>" class="w-full px-4 py-3.5 rounded-xl border border-gray-200 focus:border-red-400 focus:ring-3 focus:ring-red-100 outline-none transition-all text-base bg-gray-50/50" placeholder="যেমন: ২৫">
+          </div>
+          <div>
+            <label class="block text-gray-700 font-semibold mb-2 text-sm"><i class="fas fa-weight-scale ml-1.5 text-red-500"></i>ওজন (কেজি)</label>
+            <input type="number" name="weight" min="45" value="<%= formData ? formData.weight : '' %>" class="w-full px-4 py-3.5 rounded-xl border border-gray-200 focus:border-red-400 focus:ring-3 focus:ring-red-100 outline-none transition-all text-base bg-gray-50/50" placeholder="যেমন: ৬০">
+          </div>
+        </div>
+
+        <!-- Email, Last Donate -->
+        <div class="grid sm:grid-cols-2 gap-5">
+          <div>
+            <label class="block text-gray-700 font-semibold mb-2 text-sm"><i class="fas fa-envelope ml-1.5 text-red-500"></i>ইমেইল</label>
+            <input type="email" name="email" value="<%= formData ? formData.email : '' %>" class="w-full px-4 py-3.5 rounded-xl border <%= errors.email ? 'border-red-400' : 'border-gray-200' %> focus:border-red-400 focus:ring-3 focus:ring-red-100 outline-none transition-all text-base bg-gray-50/50">
+            <% if (errors.email) { %><p class="text-red-500 text-xs mt-1"><%= errors.email %></p><% } %>
+          </div>
+          <div>
+            <label class="block text-gray-700 font-semibold mb-2 text-sm"><i class="fas fa-calendar-check ml-1.5 text-red-500"></i>সর্বশেষ রক্তদানের তারিখ</label>
+            <input type="date" name="last_donate_date" value="<%= formData ? formData.last_donate_date : '' %>" class="w-full px-4 py-3.5 rounded-xl border border-gray-200 focus:border-red-400 focus:ring-3 focus:ring-red-100 outline-none transition-all text-base bg-gray-50/50">
+          </div>
+        </div>
+
+        <!-- Address -->
+        <div>
+          <label class="block text-gray-700 font-semibold mb-2 text-sm"><i class="fas fa-location-dot ml-1.5 text-red-500"></i>ঠিকানা <span class="text-red-500">*</span></label>
+          <textarea name="address" rows="2" class="w-full px-4 py-3.5 rounded-xl border <%= errors.address ? 'border-red-400' : 'border-gray-200' %> focus:border-red-400 focus:ring-3 focus:ring-red-100 outline-none transition-all text-base bg-gray-50/50 resize-none"><%= formData ? formData.address : '' %></textarea>
+          <% if (errors.address) { %><p class="text-red-500 text-xs mt-1"><%= errors.address %></p><% } %>
+        </div>
+
+        <!-- Medical Conditions -->
+        <div>
+          <label class="block text-gray-700 font-semibold mb-2 text-sm"><i class="fas fa-notes-medical ml-1.5 text-red-500"></i>স্বাস্থ্য সংক্রান্ত তথ্য</label>
+          <textarea name="medical_conditions" rows="2" class="w-full px-4 py-3.5 rounded-xl border border-gray-200 focus:border-red-400 focus:ring-3 focus:ring-red-100 outline-none transition-all text-base bg-gray-50/50 resize-none" placeholder="যেকোনো রোগ/শারীরিক সমস্যা থাকলে উল্লেখ করুন..."><%= formData ? formData.medical_conditions : '' %></textarea>
+        </div>
+
+        <!-- Message -->
+        <div>
+          <label class="block text-gray-700 font-semibold mb-2 text-sm"><i class="fas fa-comment ml-1.5 text-red-500"></i>বার্তা</label>
+          <textarea name="message" rows="2" class="w-full px-4 py-3.5 rounded-xl border border-gray-200 focus:border-red-400 focus:ring-3 focus:ring-red-100 outline-none transition-all text-base bg-gray-50/50 resize-none" placeholder="আপনার কোনো বার্তা থাকলে লিখুন..."><%= formData ? formData.message : '' %></textarea>
+        </div>
+
+        <div class="bg-gray-50 rounded-2xl p-5 border border-gray-200">
+          <h3 class="text-sm font-bold text-gray-700 mb-4 flex items-center gap-2"><i class="fas fa-shield-alt text-red-600"></i>যাচাইকরণ</h3>
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div class="flex items-center gap-2">
+              <img src="/captcha" alt="CAPTCHA" id="captchaImg" class="rounded-lg border border-gray-200 w-auto h-12" style="cursor:pointer" onclick="this.src='/captcha?'+Date.now()">
+              <button type="button" onclick="document.getElementById('captchaImg').src='/captcha?'+Date.now()" class="px-3 py-2 text-sm bg-gray-200 hover:bg-gray-300 rounded-lg transition-colors flex-shrink-0"><i class="fas fa-sync-alt"></i></button>
+            </div>
+            <input type="text" name="captcha" placeholder="নিচের সংখ্যাটি লিখুন" maxlength="6" class="w-full sm:flex-1 px-4 py-3 rounded-xl border <%= errors.captcha ? 'border-red-400' : 'border-gray-200' %> focus:border-red-400 focus:ring-3 focus:ring-red-100 outline-none transition-all text-base bg-white text-center" style="letter-spacing:2px;font-weight:700">
+          </div>
+          <% if (errors.captcha) { %><p class="text-red-500 text-xs mt-2"><%= errors.captcha %></p><% } %>
+        </div>
+
+        <!-- Submit -->
+        <div class="flex flex-col sm:flex-row items-center gap-4 pt-4">
+          <button type="submit" class="w-full px-8 py-4 bg-gradient-to-r from-red-600 to-rose-700 hover:from-red-700 hover:to-rose-800 text-white font-bold text-base rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-red-200/50 cursor-pointer">
+            <i class="fas fa-paper-plane"></i> নিবন্ধন জমা দিন
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  const photoInput = document.getElementById('photoInput');
+  const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+  const uploadPreviewWrap = document.getElementById('uploadPreviewWrap');
+  const photoPreview = document.getElementById('photoPreview');
+  const fileName = document.getElementById('fileName');
+  const fileSize = document.getElementById('fileSize');
+  const removeBtn = document.getElementById('removePhoto');
+  const uploadArea = document.getElementById('uploadArea');
+
+  photoInput?.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        photoPreview.src = ev.target.result;
+        uploadPlaceholder.classList.add('hidden');
+        uploadPreviewWrap.classList.remove('hidden');
+        uploadArea.classList.remove('border-dashed', 'border-gray-300', 'p-6');
+        uploadArea.classList.add('border-solid', 'border-red-300', 'p-4', 'bg-red-50/20');
+        fileName.textContent = file.name;
+        fileSize.textContent = (file.size / 1024).toFixed(1) + ' KB';
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  removeBtn?.addEventListener('click', function() {
+    photoInput.value = '';
+    uploadPreviewWrap.classList.add('hidden');
+    uploadPlaceholder.classList.remove('hidden');
+    uploadArea.classList.remove('border-solid', 'border-red-300', 'p-4', 'bg-red-50/20');
+    uploadArea.classList.add('border-dashed', 'border-gray-300', 'p-6');
+  });
+
+  setTimeout(() => { const t = document.getElementById('toast'); if(t) t.remove(); }, 4000);
+</script>
+
+<%- include('partials/footer') %>

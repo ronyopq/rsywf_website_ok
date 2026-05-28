@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>বাণী</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/css/tailwind.css">
+  <link rel="stylesheet" href="/css/custom.css?v=7">
+  <link rel="stylesheet" href="/css/admin-modern.css?v=1">
+  <style>
+    .tab-btn.active { background: #059669; color: white; }
+    .tab-pane:not(.active) { display: none; }
+  </style>
+</head>
+<body class="font-bengali bg-gray-50 admin-body">
+<div class="admin-toast" id="adminToast"><%= toastMsg || '' %></div>
+
+<%- include('../partials/admin-topbar', { pageTitle: 'বাণী ব্যবস্থাপনা', sessionUser: user }) %>
+
+<div class="admin-layout">
+  <%- include('../partials/admin-sidebar', { currentPage: 'speech' }) %>
+
+  <main class="admin-content">
+    <div class="admin-page-header flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+      <h1 class="text-xl lg:text-2xl font-bold text-gray-800"><i class="fas fa-quote-right ml-3 text-emerald-600"></i>বাণী</h1>
+    </div>
+
+    <!-- Tab Buttons -->
+    <div class="flex gap-2 mb-6 flex-wrap">
+      <button class="tab-btn px-5 py-2.5 rounded-xl text-sm font-medium bg-emerald-100 text-emerald-700 hover:bg-emerald-200 transition-colors active" data-tab="president">সভাপতি</button>
+      <button class="tab-btn px-5 py-2.5 rounded-xl text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors" data-tab="founder">প্রতিষ্ঠাতা</button>
+      <button class="tab-btn px-5 py-2.5 rounded-xl text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors" data-tab="secretary">সাধারণ সম্পাদক</button>
+    </div>
+
+    <% ['president', 'founder', 'secretary'].forEach(type => { %>
+    <% const s = speeches[type]; %>
+    <div class="tab-pane <%= type === 'president' ? 'active' : '' %>" id="tab-<%= type %>">
+      <div class="admin-form-card bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
+        <form action="/admin/speech/<%= type %>" method="POST" enctype="multipart/form-data">
+          <div class="mb-6 flex flex-col items-center">
+            <div class="w-32 h-32 rounded-2xl border-2 border-gray-200 overflow-hidden mb-3 bg-gray-50 flex items-center justify-center">
+              <% if (s.image) { %>
+              <img src="<%= s.image %>" alt="" class="w-full h-full object-cover" id="preview-<%= type %>">
+              <% } else { %>
+              <span class="text-4xl font-bold text-gray-300" id="preview-<%= type %>"><%= (s.name || '').charAt(0) %></span>
+              <% } %>
+            </div>
+            <label class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-sm cursor-pointer transition-colors">
+              <i class="fas fa-camera ml-1"></i>ছবি পরিবর্তন
+              <input type="file" name="image" accept="image/*" class="hidden" onchange="document.getElementById('preview-<%= type %>').src=URL.createObjectURL(this.files[0])">
+            </label>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">নাম</label>
+              <input type="text" name="name" value="<%= s.name %>" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">পদবী</label>
+              <input type="text" name="role" value="<%= s.role %>" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white">
+            </div>
+          </div>
+          <div class="mb-5">
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">হাইলাইট (উক্তি)</label>
+            <textarea name="highlight" rows="2" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"><%= s.highlight %></textarea>
+          </div>
+          <div class="mb-5">
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">বাণী (প্রতি অনুচ্ছেদের জন্য একটি লাইন)</label>
+            <textarea name="paragraphs" rows="10" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"><%= (s.paragraphs || []).join('\n') %></textarea>
+            <p class="text-xs text-gray-400 mt-1">প্রতি লাইন = একটি অনুচ্ছেদ</p>
+          </div>
+          <button type="submit" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-medium transition-colors"><i class="fas fa-save ml-1"></i>সংরক্ষণ করুন</button>
+        </form>
+      </div>
+    </div>
+    <% }) %>
+  </main>
+</div>
+
+<script>
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => { b.className = b.className.replace(/active|bg-emerald-100 text-emerald-700/g, 'bg-gray-100 text-gray-700'); });
+      btn.className = 'tab-btn px-5 py-2.5 rounded-xl text-sm font-medium bg-emerald-100 text-emerald-700 hover:bg-emerald-200 transition-colors active';
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+  setTimeout(() => { const t = document.getElementById('adminToast'); if(t) { t.style.opacity='0'; setTimeout(()=>t.remove(),500); }}, 3000);
+</script>
+</body>
+</html>

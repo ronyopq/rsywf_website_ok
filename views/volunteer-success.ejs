@@ -1,0 +1,67 @@
+<%- include('partials/header', { currentPage: 'volunteer-register' }) %>
+
+<section class="relative overflow-hidden bg-gradient-to-br from-emerald-900 via-emerald-700 to-teal-600 py-16 lg:py-24">
+  <div class="absolute inset-0 opacity-10"><div class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full blur-3xl"></div><div class="absolute -bottom-24 -left-24 w-80 h-80 bg-emerald-300 rounded-full blur-3xl"></div></div>
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
+    <div class="w-24 h-24 mx-auto rounded-full bg-white/15 backdrop-blur flex items-center justify-center border-4 border-white/30 mb-6">
+      <i class="fas fa-check-circle text-white text-5xl"></i>
+    </div>
+    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-3">আবেদন সফলভাবে জমা হয়েছে!</h1>
+    <p class="text-lg text-emerald-100/80 max-w-xl mx-auto">আপনার আবেদন প্রশাসনিক অনুমোদনের পর ওয়েবসাইটে প্রকাশ করা হবে।</p>
+  </div>
+</section>
+
+<section class="py-12 lg:py-16">
+  <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8">
+      <!-- Tracking Info -->
+      <div class="bg-emerald-50/80 rounded-xl p-5 mb-6 text-center">
+        <p class="text-xs text-gray-400 mb-1">আবেদন আইডি</p>
+        <p class="text-2xl font-bold text-emerald-700 font-mono"><%= volunteer.application_id %></p>
+        <div class="flex items-center justify-center gap-4 mt-3">
+          <div>
+            <p class="text-xs text-gray-400">জমার তারিখ</p>
+            <p class="text-sm font-semibold text-gray-700"><%= new Date(volunteer.createdAt).toLocaleDateString('bn-BD') %></p>
+          </div>
+          <div class="w-px h-8 bg-gray-200"></div>
+          <div>
+            <p class="text-xs text-gray-400">স্ট্যাটাস</p>
+            <span class="inline-block px-3 py-1 bg-amber-50 text-amber-600 rounded-full text-xs font-medium">বিচারাধীন</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row gap-3 mb-6">
+        <a href="/volunteer/application/<%= volunteer.application_id %>/download?token=<%= volunteer.download_token %>" class="flex-1 flex items-center justify-center gap-2 px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl transition-colors no-underline">
+          <i class="fas fa-file-pdf"></i> PDF ডাউনলোড
+        </a>
+        <button onclick="window.open('/volunteer/application/<%= volunteer.application_id %>/print?token=<%= volunteer.download_token %>', '_blank')" class="flex-1 flex items-center justify-center gap-2 px-6 py-3.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm rounded-xl transition-colors cursor-pointer">
+          <i class="fas fa-print"></i> ফর্ম প্রিন্ট
+        </button>
+      </div>
+
+      <!-- Info -->
+      <div class="space-y-3">
+        <div class="flex items-center gap-3 p-4 bg-blue-50/50 rounded-xl">
+          <i class="fas fa-info-circle text-blue-500 text-lg"></i>
+          <p class="text-sm text-gray-600">প্রশাসনিক যাচাইয়ের পর আপনার আবেদন অনুমোদিত হবে। অনুমোদন পেতে ২৪-৪৮ ঘন্টা সময় লাগতে পারে।</p>
+        </div>
+        <div class="flex items-center gap-3 p-4 bg-amber-50/50 rounded-xl">
+          <i class="fas fa-shield-alt text-amber-500 text-lg"></i>
+          <p class="text-sm text-gray-600">আপনার আবেদন আইডি এবং টোকেন সংরক্ষণ করুন। পরবর্তীতে ফর্ম ডাউনলোড করতে এগুলোর প্রয়োজন হবে।</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-6">
+      <a href="/" class="inline-flex items-center gap-2 text-emerald-600 hover:text-emerald-700 font-medium text-sm no-underline"><i class="fas fa-arrow-right"></i> হোমপেজে ফিরে যান</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  setTimeout(() => { const t = document.getElementById('toast'); if(t) t.remove(); }, 4000);
+</script>
+
+<%- include('partials/footer') %>

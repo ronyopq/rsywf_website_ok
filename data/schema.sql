@@ -1,0 +1,187 @@
+CREATE TABLE IF NOT EXISTS `users` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `username` VARCHAR(100) NOT NULL UNIQUE,
+  `password` VARCHAR(255) NOT NULL,
+  `name` VARCHAR(255) NOT NULL,
+  `role` VARCHAR(50) DEFAULT 'editor',
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS `members` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `name` VARCHAR(255) NOT NULL,
+  `role` VARCHAR(255) NOT NULL,
+  `bio` TEXT,
+  `category` VARCHAR(100),
+  `image` VARCHAR(500),
+  `phone` VARCHAR(100),
+  `address` VARCHAR(500),
+  `education` VARCHAR(255),
+  `profession` VARCHAR(255),
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS `projects` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `title` VARCHAR(255) NOT NULL,
+  `description` TEXT,
+  `location` VARCHAR(255),
+  `status` VARCHAR(50) DEFAULT 'active',
+  `image` VARCHAR(500),
+  `details` TEXT,
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS `gallery` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `image` VARCHAR(500),
+  `title` VARCHAR(255),
+  `description` TEXT,
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS `contacts` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `name` VARCHAR(255) NOT NULL,
+  `email` VARCHAR(255),
+  `phone` VARCHAR(100),
+  `subject` VARCHAR(255),
+  `message` TEXT,
+  `read` TINYINT(1) DEFAULT 0,
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS `settings` (
+  `id` INT PRIMARY KEY DEFAULT 1,
+  `data` LONGTEXT
+);
+
+CREATE TABLE IF NOT EXISTS `blogs` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `title` VARCHAR(255) NOT NULL,
+  `content` LONGTEXT,
+  `image` VARCHAR(500),
+  `author` VARCHAR(255),
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS `events` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `title` VARCHAR(255) NOT NULL,
+  `description` TEXT,
+  `date` DATE,
+  `time` VARCHAR(50),
+  `location` VARCHAR(255),
+  `type` VARCHAR(50),
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS `volunteers` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `name` VARCHAR(255) NOT NULL,
+  `email` VARCHAR(255),
+  `phone` VARCHAR(100),
+  `address` VARCHAR(500),
+  `area` VARCHAR(255),
+  `message` TEXT,
+  `status` VARCHAR(50) DEFAULT 'pending',
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS `testimonials` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `name` VARCHAR(255) NOT NULL,
+  `role` VARCHAR(255),
+  `content` TEXT,
+  `image` VARCHAR(500),
+  `rating` INT DEFAULT 5,
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS `notices` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `title` VARCHAR(255) NOT NULL,
+  `description` TEXT,
+  `type` VARCHAR(50),
+  `status` VARCHAR(50) DEFAULT 'active',
+  `file` VARCHAR(500),
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS `news` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `title` VARCHAR(255) NOT NULL,
+  `description` TEXT,
+  `image` VARCHAR(500),
+  `source` VARCHAR(255),
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS `publications` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `title` VARCHAR(255) NOT NULL,
+  `description` TEXT,
+  `file` VARCHAR(500),
+  `type` VARCHAR(50),
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS `donors` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `name` VARCHAR(255) NOT NULL,
+  `bloodGroup` VARCHAR(10),
+  `phone` VARCHAR(100),
+  `address` VARCHAR(500),
+  `image` VARCHAR(500),
+  `status` VARCHAR(50) DEFAULT 'approved',
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS `video_gallery` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `title` VARCHAR(255),
+  `url` VARCHAR(500),
+  `description` TEXT,
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS `member_registrations` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `name` VARCHAR(255) NOT NULL,
+  `email` VARCHAR(255),
+  `phone` VARCHAR(100),
+  `address` VARCHAR(500),
+  `profession` VARCHAR(255),
+  `area` VARCHAR(255),
+  `message` TEXT,
+  `image` VARCHAR(500),
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS `donor_registrations` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `name` VARCHAR(255) NOT NULL,
+  `bloodGroup` VARCHAR(10),
+  `phone` VARCHAR(100),
+  `email` VARCHAR(255),
+  `address` VARCHAR(500),
+  `lastDonation` VARCHAR(100),
+  `totalDonations` INT DEFAULT 0,
+  `message` TEXT,
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS `sliders` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `title` VARCHAR(255),
+  `subtitle` VARCHAR(500),
+  `image` VARCHAR(500),
+  `link` VARCHAR(500),
+  `sortOrder` INT DEFAULT 0,
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS `analytics` (
+  `id` INT PRIMARY KEY DEFAULT 1,
+  `data` LONGTEXT
+);

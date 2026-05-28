@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>রিপোর্ট ও এক্সপোর্ট</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/css/tailwind.css">
+  <link rel="stylesheet" href="/css/custom.css?v=7">
+  <link rel="stylesheet" href="/css/admin-modern.css?v=1">
+</head>
+<body class="font-bengali bg-gray-50 admin-body">
+<div class="admin-toast" id="adminToast"><%= toastMsg || '' %></div>
+<%- include('../partials/admin-topbar', { pageTitle: 'রিপোর্ট ও এক্সপোর্ট', sessionUser: user }) %>
+<div class="admin-layout">
+  <%- include('../partials/admin-sidebar', { currentPage: 'reports' }) %>
+  <main class="admin-content">
+    <div class="admin-page-header">
+      <div>
+        <h1><i class="fas fa-chart-bar" style="color:var(--admin-primary)"></i> রিপোর্ট ও এক্সপোর্ট</h1>
+        <p>প্রতিষ্ঠানের সকল ডাটা রিপোর্ট ও এক্সপোর্ট করুন</p>
+      </div>
+    </div>
+
+    <div class="admin-stats-grid">
+      <a href="/admin/export/members" class="admin-stat-card">
+        <div class="admin-stat-card-icon primary"><i class="fas fa-users"></i></div>
+        <div class="admin-stat-card-body">
+          <div class="admin-stat-card-label" style="font-size:15px;font-weight:700;color:var(--admin-text)">সদস্য রিপোর্ট</div>
+          <div class="admin-stat-card-desc">এক্সেল ফরম্যাটে এক্সপোর্ট</div>
+        </div>
+      </a>
+      <a href="/admin/export/volunteers" class="admin-stat-card">
+        <div class="admin-stat-card-icon accent"><i class="fas fa-hand-holding-heart"></i></div>
+        <div class="admin-stat-card-body">
+          <div class="admin-stat-card-label" style="font-size:15px;font-weight:700;color:var(--admin-text)">স্বেচ্ছাসেবক রিপোর্ট</div>
+          <div class="admin-stat-card-desc">এক্সেল ফরম্যাটে এক্সপোর্ট</div>
+        </div>
+      </a>
+      <a href="/admin/export/donors" class="admin-stat-card">
+        <div class="admin-stat-card-icon danger"><i class="fas fa-droplet"></i></div>
+        <div class="admin-stat-card-body">
+          <div class="admin-stat-card-label" style="font-size:15px;font-weight:700;color:var(--admin-text)">রক্তদাতা রিপোর্ট</div>
+          <div class="admin-stat-card-desc">এক্সেল ফরম্যাটে এক্সপোর্ট</div>
+        </div>
+      </a>
+      <a href="/admin/backup/export" class="admin-stat-card">
+        <div class="admin-stat-card-icon info"><i class="fas fa-database"></i></div>
+        <div class="admin-stat-card-body">
+          <div class="admin-stat-card-label" style="font-size:15px;font-weight:700;color:var(--admin-text)">সম্পূর্ণ ব্যাকআপ</div>
+          <div class="admin-stat-card-desc">JSON ফরম্যাটে এক্সপোর্ট</div>
+        </div>
+      </a>
+    </div>
+
+    <div class="admin-section">
+      <div class="admin-section-header">
+        <h3 class="admin-section-title">এক্সপোর্ট অপশন</h3>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px">
+        <div class="admin-card">
+          <div class="admin-card-header"><h3><i class="fas fa-users" style="color:var(--admin-primary)"></i> সদস্য</h3></div>
+          <div class="admin-card-body">
+            <div style="font-size:13px;color:var(--admin-text-secondary);margin-bottom:12px">সকল সদস্যের তথ্য সহ নাম, পদবী, ফোন, ইমেইল ও ঠিকানা</div>
+            <a href="/admin/export/members" class="admin-btn admin-btn-primary admin-btn-sm"><i class="fas fa-file-excel"></i> এক্সপোর্ট এক্সেল</a>
+          </div>
+        </div>
+        <div class="admin-card">
+          <div class="admin-card-header"><h3><i class="fas fa-hand-holding-heart" style="color:var(--admin-accent)"></i> স্বেচ্ছাসেবক</h3></div>
+          <div class="admin-card-body">
+            <div style="font-size:13px;color:var(--admin-text-secondary);margin-bottom:12px">সকল স্বেচ্ছাসেবকের তথ্য ও অবস্থা</div>
+            <a href="/admin/export/volunteers" class="admin-btn admin-btn-primary admin-btn-sm"><i class="fas fa-file-excel"></i> এক্সপোর্ট এক্সেল</a>
+          </div>
+        </div>
+        <div class="admin-card">
+          <div class="admin-card-header"><h3><i class="fas fa-droplet" style="color:var(--admin-danger)"></i> রক্তদাতা</h3></div>
+          <div class="admin-card-body">
+            <div style="font-size:13px;color:var(--admin-text-secondary);margin-bottom:12px">সকল নিবন্ধিত রক্তদাতার তথ্য</div>
+            <a href="/admin/export/donors" class="admin-btn admin-btn-primary admin-btn-sm"><i class="fas fa-file-excel"></i> এক্সপোর্ট এক্সেল</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="/js/admin.js?v=7"></script>
+<script src="/js/admin-modern.js?v=1"></script>
+</body>
+</html>

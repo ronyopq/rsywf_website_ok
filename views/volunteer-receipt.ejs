@@ -1,0 +1,70 @@
+﻿<% if (!printMode) { %><%- include('partials/header', { currentPage: 'member-register' }) %><% } else { %><!DOCTYPE html>
+<html lang="bn">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>নিবন্ধন কপি - <%= volunteer.name %></title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Hind Siliguri',sans-serif;background:#fff;color:#1f2937;padding:0;min-height:100vh}@media print{@page{size:A4;margin:15mm}body{padding:0}}.print-hide{display:none!important}</style></head><body><% } %>
+
+<section class="relative overflow-hidden bg-gradient-to-br from-emerald-900 via-emerald-700 to-teal-600 py-16 lg:py-24">
+  <div class="absolute inset-0 opacity-10"><div class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full blur-3xl"></div><div class="absolute -bottom-24 -left-24 w-80 h-80 bg-emerald-300 rounded-full blur-3xl"></div></div>
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
+    <div class="inline-flex items-center gap-2 px-5 py-2 bg-white/10 backdrop-blur rounded-full text-sm text-emerald-100 mb-5 border border-white/10"><i class="fas fa-check-circle"></i> নিবন্ধন সফল</div>
+    <div class="w-24 h-24 mx-auto rounded-full bg-white/15 backdrop-blur flex items-center justify-center border-4 border-white/30 mb-6">
+      <i class="fas fa-hand-holding-heart text-white text-4xl"></i>
+    </div>
+    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-3">নিবন্ধনের জন্য ধন্যবাদ!</h1>
+    <p class="text-lg text-emerald-100/80 max-w-xl mx-auto">আপনার নিবন্ধন সফলভাবে জমা হয়েছে। আমাদের প্রশাসক শীঘ্রই এটি পর্যালোচনা করবেন।</p>
+    <% if (!printMode) { %>
+    <div class="flex flex-wrap justify-center gap-3 mt-8">
+      <button onclick="window.print()" class="inline-flex items-center gap-2 px-6 py-3 bg-white text-emerald-700 rounded-xl font-bold text-sm hover:bg-emerald-50 transition-colors shadow-lg cursor-pointer"><i class="fas fa-download"></i> কপি ডাউনলোড করুন</button>
+      <a href="/registration/<%= volunteer.id %>/copy" target="_blank" class="inline-flex items-center gap-2 px-6 py-3 bg-white/15 text-white rounded-xl font-bold text-sm hover:bg-white/25 transition-colors border border-white/20 no-underline"><i class="fas fa-print"></i> প্রিন্ট ভিউ</a>
+    </div>
+    <% } %>
+  </div>
+</section>
+
+<section class="py-12 lg:py-16" style="<% if (printMode) { %>padding-top:30mm;<% } %>">
+  <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+    <% if (printMode) { %>
+    <div class="text-center mb-6">
+      <div class="w-16 h-16 mx-auto bg-emerald-100 rounded-full flex items-center justify-center mb-3"><i class="fas fa-hand-holding-heart text-emerald-600 text-2xl"></i></div>
+      <h2 class="text-xl font-bold text-gray-800">স্বেচ্ছাসেবক নিবন্ধন কপি</h2>
+      <p class="text-sm text-gray-400">আইডি: #<%= volunteer.id %> | নিবন্ধন: <%= new Date(volunteer.createdAt).toLocaleDateString('bn-BD') %></p>
+    </div>
+    <% } %>
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8 space-y-4">
+      <div class="flex items-center gap-4 pb-4 mb-2 border-b border-gray-100">
+        <div class="w-14 h-14 rounded-full overflow-hidden bg-emerald-100 flex items-center justify-center shrink-0">
+          <% if (volunteer.photo || volunteer.image) { %><img src="<%= volunteer.photo || volunteer.image %>" class="w-full h-full object-cover"><% } else { %><span class="text-xl font-bold text-emerald-600"><%= volunteer.name.charAt(0) %></span><% } %>
+        </div>
+        <div><h3 class="text-lg font-bold text-gray-800"><%= volunteer.name %></h3><p class="text-sm text-gray-400">স্বেচ্ছাসেবক</p></div>
+      </div>
+
+      <div class="grid gap-3">
+        <div class="flex items-center gap-4 p-4 bg-gray-50/80 rounded-xl"><div class="w-9 h-9 bg-emerald-100 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-phone text-emerald-600 text-sm"></i></div><div><p class="text-xs text-gray-400 mb-0.5">ফোন</p><p class="text-sm font-semibold text-gray-700" dir="ltr"><%= volunteer.phone %></p></div></div>
+        <div class="flex items-center gap-4 p-4 bg-gray-50/80 rounded-xl"><div class="w-9 h-9 bg-emerald-100 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-envelope text-emerald-600 text-sm"></i></div><div><p class="text-xs text-gray-400 mb-0.5">ইমেইল</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.email || '-' %></p></div></div>
+        <% if (volunteer.education) { %><div class="flex items-center gap-4 p-4 bg-blue-50/80 rounded-xl"><div class="w-9 h-9 bg-blue-100 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-graduation-cap text-blue-600 text-sm"></i></div><div><p class="text-xs text-gray-400 mb-0.5">শিক্ষাগত যোগ্যতা</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.education %></p></div></div><% } %>
+        <% if (volunteer.profession) { %><div class="flex items-center gap-4 p-4 bg-orange-50/80 rounded-xl"><div class="w-9 h-9 bg-orange-100 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-briefcase text-orange-600 text-sm"></i></div><div><p class="text-xs text-gray-400 mb-0.5">পেশা</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.profession %></p></div></div><% } %>
+        <% if (volunteer.bloodGroup) { %><div class="flex items-center gap-4 p-4 bg-red-50/80 rounded-xl"><div class="w-9 h-9 bg-red-100 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-droplet text-red-500 text-sm"></i></div><div><p class="text-xs text-gray-400 mb-0.5">রক্তের গ্রুপ</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.bloodGroup %></p></div></div><% } %>
+        <% if (volunteer.dateOfBirth) { %><div class="flex items-center gap-4 p-4 bg-purple-50/80 rounded-xl"><div class="w-9 h-9 bg-purple-100 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-cake-candles text-purple-600 text-sm"></i></div><div><p class="text-xs text-gray-400 mb-0.5">জন্ম তারিখ</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.dateOfBirth %></p></div></div><% } %>
+        <% if (volunteer.gender) { %><div class="flex items-center gap-4 p-4 bg-rose-50/80 rounded-xl"><div class="w-9 h-9 bg-rose-100 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-venus-mars text-rose-500 text-sm"></i></div><div><p class="text-xs text-gray-400 mb-0.5">লিঙ্গ</p><p class="text-sm font-semibold text-gray-700"><%= {male:'পুরুষ',female:'নারী',other:'অন্যান্য'}[volunteer.gender] || volunteer.gender %></p></div></div><% } %>
+        <% if (volunteer.address) { %><div class="flex items-center gap-4 p-4 bg-teal-50/80 rounded-xl"><div class="w-9 h-9 bg-teal-100 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-location-dot text-teal-600 text-sm"></i></div><div><p class="text-xs text-gray-400 mb-0.5">ঠিকানা</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.address %></p></div></div><% } %>
+        <% if (volunteer.nid) { %><div class="flex items-center gap-4 p-4 bg-gray-50/80 rounded-xl"><div class="w-9 h-9 bg-gray-100 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-id-card text-gray-600 text-sm"></i></div><div><p class="text-xs text-gray-400 mb-0.5">এনআইডি</p><p class="text-sm font-semibold text-gray-700"><%= volunteer.nid %></p></div></div><% } %>
+        <% if (volunteer.emergencyContact) { %><div class="flex items-center gap-4 p-4 bg-amber-50/80 rounded-xl"><div class="w-9 h-9 bg-amber-100 rounded-xl flex items-center justify-center shrink-0"><i class="fas fa-phone-plus text-amber-600 text-sm"></i></div><div><p class="text-xs text-gray-400 mb-0.5">জরুরি যোগাযোগ</p><p class="text-sm font-semibold text-gray-700" dir="ltr"><%= volunteer.emergencyContact %></p></div></div><% } %>
+        <% if (volunteer.facebook) { %><div class="flex items-center gap-4 p-4 bg-sky-50/80 rounded-xl"><div class="w-9 h-9 bg-sky-100 rounded-xl flex items-center justify-center shrink-0"><i class="fab fa-facebook text-sky-600 text-sm"></i></div><div><p class="text-xs text-gray-400 mb-0.5">ফেসবুক</p><p class="text-sm font-semibold text-sky-700 truncate"><%= volunteer.facebook %></p></div></div><% } %>
+      </div>
+
+      <div class="text-center pt-4 border-t border-gray-100">
+        <p class="text-xs text-gray-400">নিবন্ধন আইডি: #<%= volunteer.id %> | তারিখ: <%= new Date(volunteer.createdAt).toLocaleDateString('bn-BD') %> | অবস্থা: বিচারাধীন</p>
+      </div>
+    </div>
+
+    <div class="text-center mt-6 space-y-2">
+      <p class="text-sm text-gray-400">আপনার নিবন্ধনটি প্রশাসক কর্তৃক যাচাই করা হবে। অনুমোদিত হলে আপনি ভলেন্টিয়া তালিকায় যুক্ত হবেন।</p>
+      <% if (!printMode) { %>
+      <a href="/" class="inline-flex items-center gap-2 text-emerald-600 hover:text-emerald-700 font-medium text-sm no-underline"><i class="fas fa-arrow-right"></i> হোমপেজে ফিরে যান</a>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<% if (!printMode) { %><%- include('partials/footer') %><% } else { %></body></html><% } %>

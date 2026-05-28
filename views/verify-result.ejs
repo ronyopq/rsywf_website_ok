@@ -1,0 +1,81 @@
+<% if (valid) { %>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ভেরিফিকেশন সফল</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:'Hind Siliguri',sans-serif;
+    background:linear-gradient(135deg,#f0fdf4,#d1fae5);
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+  .card{
+    background:#fff;border-radius:20px;padding:40px;max-width:420px;width:100%;
+    text-align:center;box-shadow:0 10px 40px rgba(5,150,105,0.15);
+  }
+  .icon{width:72px;height:72px;background:#d1fae5;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:32px;color:#059669}
+  h1{font-size:22px;color:#065f46;margin-bottom:8px}
+  p{color:#6b7280;font-size:14px;margin-bottom:6px}
+  .field{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f3f4f6;font-size:14px;text-align:right}
+  .field .label{color:#6b7280;font-weight:600;text-align:left}
+  .field .value{color:#1f2937;font-weight:500}
+  .verified{display:inline-block;margin-top:16px;padding:8px 24px;background:#059669;color:#fff;border-radius:8px;font-size:14px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="icon"><i class="fas fa-check-circle"></i></div>
+  <h1>✅ বৈধ সদস্য</h1>
+  <p>এই আইডি কার্ডটি বৈধ এবং নিবন্ধিত</p>
+  <div style="margin:20px 0;text-align:right;direction:rtl">
+    <div class="field"><span class="value"><%= volunteer.name %></span><span class="label">নাম</span></div>
+    <div class="field"><span class="value"><%= volunteer.volunteer_id || volunteer.application_id || '#'+volunteer.id %></span><span class="label">আইডি</span></div>
+    <% if (volunteer.blood_group) { %><div class="field"><span class="value"><%= volunteer.blood_group %></span><span class="label">রক্তের গ্রুপ</span></div><% } %>
+    <% if (volunteer.mobile) { %><div class="field"><span class="value" dir="ltr"><%= volunteer.mobile %></span><span class="label">মোবাইল</span></div><% } %>
+    <% if (volunteer.approval_date) { %><div class="field"><span class="value"><%= volunteer.approval_date %></span><span class="label">অনুমোদনের তারিখ</span></div><% } %>
+  </div>
+  <div class="verified"><i class="fas fa-shield-alt"></i> ভেরিফাইড</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"></script>
+</body>
+</html>
+<% } else { %>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ভেরিফিকেশন ব্যর্থ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:'Hind Siliguri',sans-serif;
+    background:linear-gradient(135deg,#fef2f2,#fecaca);
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+  .card{
+    background:#fff;border-radius:20px;padding:40px;max-width:420px;width:100%;
+    text-align:center;box-shadow:0 10px 40px rgba(220,38,38,0.1);
+  }
+  .icon{width:72px;height:72px;background:#fef2f2;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:32px;color:#dc2626}
+  h1{font-size:22px;color:#991b1b;margin-bottom:8px}
+  p{color:#6b7280;font-size:14px}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="icon"><i class="fas fa-times-circle"></i></div>
+  <h1>❌ বৈধ নয়</h1>
+  <p>এই আইডি কার্ডটি আমাদের ডাটাবেসে পাওয়া যায়নি</p>
+  <p style="margin-top:16px;font-size:13px;color:#9ca3af">অনুগ্রহ করে সঠিক আইডি কার্ডটি স্ক্যান করুন</p>
+</div>
+</body>
+</html>
+<% } %>

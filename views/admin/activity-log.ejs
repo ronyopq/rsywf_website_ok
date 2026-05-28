@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>কার্যকলাপ লগ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/css/tailwind.css">
+  <link rel="stylesheet" href="/css/custom.css?v=7">
+  <link rel="stylesheet" href="/css/admin-modern.css?v=1">
+</head>
+<body class="font-bengali bg-gray-50 admin-body">
+<div class="admin-toast" id="adminToast"><%= toastMsg || '' %></div>
+<%- include('../partials/admin-topbar', { pageTitle: 'কার্যকলাপ লগ', sessionUser: user }) %>
+<div class="admin-layout">
+  <%- include('../partials/admin-sidebar', { currentPage: 'activity-log' }) %>
+  <main class="admin-content">
+    <div class="admin-page-header">
+      <div>
+        <h1><i class="fas fa-history" style="color:var(--admin-primary)"></i> কার্যকলাপ লগ</h1>
+        <p>সিস্টেমের সর্বশেষ কার্যকলাপসমূহ</p>
+      </div>
+    </div>
+
+    <div class="admin-card">
+      <div class="admin-card-body" style="padding:0">
+        <% if (activities && activities.length) { %>
+          <div style="max-height:600px;overflow-y:auto">
+            <% activities.slice(0, 100).forEach(a => { %>
+              <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid var(--admin-border);transition:background 0.2s" onmouseover="this.style.background='var(--admin-hover)'" onmouseout="this.style.background=''">
+                <div style="width:36px;height:36px;border-radius:50%;background:var(--admin-primary);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;font-weight:600">
+                  <%= (a.user || '?').charAt(0) %>
+                </div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:14px;font-weight:600;color:var(--admin-text)"><%= a.user || 'সিস্টেম' %></div>
+                  <div style="font-size:13px;color:var(--admin-text-secondary);margin-top:2px">
+                    <span class="admin-badge <%= a.action === 'create' ? 'admin-badge-success' : a.action === 'update' ? 'admin-badge-primary' : a.action === 'delete' ? 'admin-badge-danger' : 'admin-badge-secondary' %>" style="font-size:11px;padding:1px 8px;border-radius:4px;display:inline-block;margin-right:6px">
+                      <%= a.action === 'create' ? 'যোগ' : a.action === 'update' ? 'হালনাগাদ' : a.action === 'delete' ? 'মুছে ফেলা' : a.action %>
+                    </span>
+                    <strong><%= a.target || '' %></strong>
+                    <%= a.details ? '— ' + a.details : '' %>
+                  </div>
+                </div>
+                <div style="font-size:12px;color:var(--admin-text-tertiary);white-space:nowrap;flex-shrink:0">
+                  <%= a.createdAt ? new Date(a.createdAt).toLocaleDateString('bn-BD', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '' %>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <div class="admin-empty">
+            <i class="fas fa-inbox"></i>
+            <p>কোনো কার্যকলাপ পাওয়া যায়নি</p>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="/js/admin.js?v=7"></script>
+<script src="/js/admin-modern.js?v=1"></script>
+</body>
+</html>

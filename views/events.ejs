@@ -1,0 +1,245 @@
+<%- include('partials/header', { currentPage: 'events' }) %>
+
+<%
+function truncate(text, limit) {
+  if (!text) return '';
+  const words = text.split(/\s+/);
+  return words.length > limit ? words.slice(0, limit).join(' ') + '...' : text;
+}
+const months = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const days = ['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+const typeConfig = {
+  general: { label: 'সাধারণ', icon: 'fa-calendar', bg: 'from-gray-500 to-slate-600', badge: 'bg-gray-100 text-gray-600' },
+  special: { label: 'বিশেষ', icon: 'fa-star', bg: 'from-orange-500 to-amber-600', badge: 'bg-orange-100 text-orange-600' },
+  workshop: { label: 'কর্মশালা', icon: 'fa-chalkboard-user', bg: 'from-purple-500 to-violet-600', badge: 'bg-purple-100 text-purple-600' },
+  campaign: { label: 'ক্যাম্পেইন', icon: 'fa-bullhorn', bg: 'from-emerald-500 to-teal-600', badge: 'bg-emerald-100 text-emerald-600' },
+  meeting: { label: 'সভা', icon: 'fa-handshake', bg: 'from-blue-500 to-indigo-600', badge: 'bg-blue-100 text-blue-600' }
+};
+%>
+
+<section class="relative overflow-hidden bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 py-16 lg:py-24">
+  <div class="absolute inset-0 overflow-hidden">
+    <div class="absolute -top-20 -right-20 w-80 h-80 bg-pink-500/20 rounded-full blur-3xl"></div>
+    <div class="absolute -bottom-20 -left-20 w-80 h-80 bg-purple-500/20 rounded-full blur-3xl"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full opacity-5" style="background-image: radial-gradient(circle at 25% 25%, white 1px, transparent 1px); background-size: 40px 40px;"></div>
+  </div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
+    <div class="inline-flex items-center gap-2 px-5 py-2 bg-white/10 backdrop-blur rounded-full text-sm text-white/80 mb-5 border border-white/10">
+      <i class="fas fa-calendar-days"></i> ইভেন্ট ক্যালেন্ডার
+    </div>
+    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">আমাদের ইভেন্ট</h1>
+    <p class="text-lg text-white/60 max-w-2xl mx-auto">আসন্ন ও অতীতের সকল ইভেন্ট</p>
+  </div>
+</section>
+
+<section class="py-16 lg:py-24 bg-gradient-to-b from-gray-50 to-white">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- View Toggle + Category Filter -->
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
+      <div class="flex items-center gap-3">
+        <button id="viewToggle" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all border no-underline bg-gradient-to-br from-indigo-600 to-purple-600 text-white border-indigo-600 shadow-md shadow-indigo-200">
+          <i class="fas fa-calendar" id="viewToggleIcon"></i> <span id="viewToggleLabel">ক্যালেন্ডার ভিউ</span>
+        </button>
+        <div class="hidden" id="filterGroup">
+          <select id="categoryFilter" class="px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+            <option value="all">সব ক্যাটাগরি</option>
+          </select>
+        </div>
+      </div>
+      <p class="text-sm text-gray-400" id="eventsCount"><%= events.length %> টি ইভেন্ট</p>
+    </div>
+
+    <!-- Calendar View (hidden by default) -->
+    <div id="calendarView" class="hidden bg-white rounded-3xl shadow-sm border border-gray-100 p-4 sm:p-6 mb-8">
+      <div id="calendar"></div>
+    </div>
+
+    <!-- List View -->
+    <div id="listView">
+      <% if (events.length) { %>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <% events.forEach(e => {
+          const d = new Date(e.date);
+          const isPast = d < new Date();
+          const today = new Date();
+          const diffDays = Math.ceil((d - today) / (1000 * 60 * 60 * 24));
+          const tc = typeConfig[e.type] || typeConfig.general;
+          const cardGrad = isPast ? 'from-gray-50 to-white border-gray-100' : 'from-white to-gray-50 border-gray-100';
+        %>
+        <a href="/event/<%= e.id %>" class="block group bg-white rounded-3xl shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-2 overflow-hidden border no-underline relative <%= isPast ? 'opacity-80' : '' %>">
+          <!-- Top colored stripe -->
+          <div class="h-1.5 bg-gradient-to-r <%= tc.bg %>"></div>
+          <div class="p-5 sm:p-6">
+            <!-- Date + Type row -->
+            <div class="flex items-start gap-4 mb-4">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br <%= isPast ? 'from-gray-300 to-gray-400' : tc.bg %> flex flex-col items-center justify-center shadow-lg shrink-0 transform group-hover:scale-110 transition-transform duration-300">
+                <span class="text-2xl sm:text-3xl font-extrabold text-white leading-none"><%= d.getDate() %></span>
+                <span class="text-xs text-white/80 font-medium mt-0.5"><%= months[d.getMonth()].slice(0,3) %></span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium <%= tc.badge %>">
+                    <i class="fas <%= tc.icon %>"></i> <%= tc.label %>
+                  </span>
+                  <% if (isPast) { %>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-500"><i class="fas fa-check-circle"></i> সম্পন্ন</span>
+                  <% } else if (diffDays <= 7) { %>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-red-100 text-red-600 animate-pulse"><i class="fas fa-clock"></i> <%= diffDays %> দিন বাকি</span>
+                  <% } else { %>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-600"><i class="fas fa-hourglass"></i> আসন্ন</span>
+                  <% } %>
+                </div>
+                <h3 class="text-base sm:text-lg font-bold text-gray-800 group-hover:text-<%= tc.bg.split(' ')[0].replace('from-','') %> transition-colors truncate"><%= e.title %></h3>
+              </div>
+            </div>
+
+            <!-- Meta info -->
+            <div class="flex flex-wrap gap-x-4 gap-y-2 text-sm text-gray-500 mb-3 bg-gray-50 rounded-xl p-3">
+              <span class="inline-flex items-center gap-1.5"><i class="far fa-calendar-alt" style="color:<%= isPast ? '#9ca3af' : '#059669' %>;"></i> <%= days[d.getDay()] %>, <%= d.getDate() %> <%= months[d.getMonth()] %> <%= d.getFullYear() %></span>
+              <% if (e.time) { %><span class="inline-flex items-center gap-1.5"><i class="far fa-clock" style="color:#7c3aed;"></i> <%= e.time %></span><% } %>
+              <% if (e.location) { %><span class="inline-flex items-center gap-1.5"><i class="fas fa-location-dot" style="color:#f97316;"></i> <%= e.location %></span><% } %>
+            </div>
+
+            <p class="text-gray-600 text-sm leading-relaxed line-clamp-2"><%= truncate(e.description, 35) %></p>
+
+            <div class="mt-4 flex items-center gap-2 text-sm font-semibold group-hover:gap-3 transition-all" style="color: <%= tc.bg.split(' ')[0].replace('from-', '').replace('-500', '-600') %>;">
+              বিস্তারিত দেখুন <i class="fas fa-arrow-left text-xs"></i>
+            </div>
+          </div>
+        </a>
+        <% }) %>
+      </div>
+
+      <% if (totalPages > 1) { %>
+      <div class="flex items-center justify-center gap-2 mt-12">
+        <% if (page > 1) { %>
+        <a href="/events?page=<%= page - 1 %>" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium bg-white border border-gray-200 text-gray-600 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-all no-underline">
+          <i class="fas fa-chevron-right text-xs"></i> পূর্ববর্তী
+        </a>
+        <% } %>
+        <% for (let p = 1; p <= totalPages; p++) { %>
+        <a href="/events?page=<%= p %>" class="w-10 h-10 rounded-xl text-sm font-medium flex items-center justify-center transition-all no-underline <%= p === page ? 'bg-gradient-to-br from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-200 scale-105' : 'bg-white border border-gray-200 text-gray-600 hover:bg-indigo-50 hover:border-indigo-200' %>"><%= p %></a>
+        <% } %>
+        <% if (page < totalPages) { %>
+        <a href="/events?page=<%= page + 1 %>" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium bg-white border border-gray-200 text-gray-600 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-all no-underline">
+          পরবর্তী <i class="fas fa-chevron-left text-xs"></i>
+        </a>
+        <% } %>
+      </div>
+      <% } %>
+
+      <% } else { %>
+      <div class="text-center py-20">
+        <div class="w-24 h-24 mx-auto bg-gradient-to-br from-indigo-100 to-purple-50 rounded-2xl flex items-center justify-center mb-6 shadow-sm">
+          <i class="fas fa-calendar-days text-4xl text-indigo-300"></i>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-400 mb-2">কোনো ইভেন্ট নেই</h3>
+        <p class="text-gray-400 text-base">এখনো কোনো ইভেন্ট যোগ করা হয়নি</p>
+      </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css">
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+<script>
+(function() {
+  const toggleBtn = document.getElementById('viewToggle');
+  const toggleIcon = document.getElementById('viewToggleIcon');
+  const toggleLabel = document.getElementById('viewToggleLabel');
+  const calendarView = document.getElementById('calendarView');
+  const listView = document.getElementById('listView');
+  const filterGroup = document.getElementById('filterGroup');
+  const categoryFilter = document.getElementById('categoryFilter');
+  const eventsCount = document.getElementById('eventsCount');
+
+  let calendar = null;
+  let isCalendarView = false;
+  let allEvents = [];
+
+  function initCalendar() {
+    if (calendar) { calendar.destroy(); calendar = null; }
+
+    fetch('/events/json')
+      .then(r => r.json())
+      .then(data => {
+        allEvents = data;
+        const cats = [...new Set(data.map(e => e.category || 'general'))];
+        categoryFilter.innerHTML = '<option value="all">সব ক্যাটাগরি</option>';
+        const catLabels = { general:'সাধারণ', special:'বিশেষ', workshop:'কর্মশালা', campaign:'ক্যাম্পেইন', meeting:'সভা' };
+        cats.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c;
+          opt.textContent = catLabels[c] || c;
+          categoryFilter.appendChild(opt);
+        });
+
+        calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
+          initialView: 'dayGridMonth',
+          locale: 'bn',
+          height: 'auto',
+          headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,listMonth'
+          },
+          buttonText: {
+            today: 'আজ',
+            month: 'মাস',
+            list: 'তালিকা'
+          },
+          noEventsText: 'কোনো ইভেন্ট নেই',
+          dayHeaderFormat: { weekday: 'short' },
+          events: allEvents,
+          eventClick: function(info) {
+            if (info.event.url) {
+              window.location.href = info.event.url;
+            }
+          },
+          eventDidMount: function(info) {
+            info.el.setAttribute('title', info.event.title);
+          }
+        });
+        calendar.render();
+        applyCategoryFilter();
+      });
+  }
+
+  function applyCategoryFilter() {
+    if (!calendar) return;
+    const cat = categoryFilter.value;
+    calendar.getEvents().forEach(e => {
+      if (cat === 'all') {
+        e.setProp('display', 'auto');
+      } else {
+        e.setProp('display', e.extendedProps.category === cat ? 'auto' : 'none');
+      }
+    });
+  }
+
+  toggleBtn.addEventListener('click', function() {
+    isCalendarView = !isCalendarView;
+    if (isCalendarView) {
+      calendarView.classList.remove('hidden');
+      listView.classList.add('hidden');
+      filterGroup.classList.remove('hidden');
+      toggleIcon.className = 'fas fa-list';
+      toggleLabel.textContent = 'লিস্ট ভিউ';
+      toggleBtn.className = 'inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all border no-underline bg-white text-gray-700 border-gray-200 shadow-sm';
+      if (!calendar) initCalendar();
+    } else {
+      calendarView.classList.add('hidden');
+      listView.classList.remove('hidden');
+      filterGroup.classList.add('hidden');
+      toggleIcon.className = 'fas fa-calendar';
+      toggleLabel.textContent = 'ক্যালেন্ডার ভিউ';
+      toggleBtn.className = 'inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all border no-underline bg-gradient-to-br from-indigo-600 to-purple-600 text-white border-indigo-600 shadow-md shadow-indigo-200';
+    }
+  });
+
+  categoryFilter.addEventListener('change', applyCategoryFilter);
+})();
+</script>
+
+<%- include('partials/footer') %>

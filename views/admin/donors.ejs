@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>রক্তদাতা ব্যবস্থাপনা</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/css/tailwind.css">
+  <link rel="stylesheet" href="/css/custom.css?v=7">
+  <link rel="stylesheet" href="/css/admin-modern.css?v=1">
+</head>
+<body class="font-bengali bg-gray-50 admin-body">
+<div class="admin-toast" id="adminToast"><%= toastMsg || '' %></div>
+
+<%- include('../partials/admin-topbar', { pageTitle: 'রক্তদাতা ব্যবস্থাপনা', sessionUser: user }) %>
+
+<div class="admin-layout">
+  <%- include('../partials/admin-sidebar', { currentPage: 'donors' }) %>
+
+  <main class="admin-content">
+    <div class="admin-page-header flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+      <h1 class="text-xl lg:text-2xl font-bold text-gray-800"><i class="fas fa-droplet ml-3 text-emerald-600"></i>রক্তদাতা ব্যবস্থাপনা</h1>
+      <div class="flex gap-2">
+
+        <a href="/admin/export/donors" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-5 py-2.5 rounded-xl text-sm font-medium transition-colors border border-gray-200"><i class="fas fa-file-excel ml-2 text-green-600"></i>এক্সপোর্ট</a>
+        <button class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-colors" onclick="showForm()"><i class="fas fa-plus ml-2"></i>নতুন রক্তদাতা</button>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 mb-4">
+      <form method="GET" action="/admin/donors" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">স্ট্যাটাস</label>
+          <select name="status" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+            <option value="">সব</option>
+            <option value="pending" <%= query && query.status === 'pending' ? 'selected' : '' %>>বিচারাধীন</option>
+            <option value="approved" <%= query && query.status === 'approved' ? 'selected' : '' %>>অনুমোদিত</option>
+            <option value="rejected" <%= query && query.status === 'rejected' ? 'selected' : '' %>>বাতিল</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">অনুসন্ধান</label>
+          <input type="text" name="search" placeholder="নাম/ফোন/আইডি" value="<%= query ? (query.search || '') : '' %>" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">থেকে</label>
+          <input type="date" name="fromDate" value="<%= query ? (query.fromDate || '') : '' %>" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1"> পর্যন্ত</label>
+          <input type="date" name="toDate" value="<%= query ? (query.toDate || '') : '' %>" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">লিঙ্গ</label>
+          <select name="gender" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+            <option value="">সব</option>
+            <option value="male" <%= query && query.gender === 'male' ? 'selected' : '' %>>পুরুষ</option>
+            <option value="female" <%= query && query.gender === 'female' ? 'selected' : '' %>>নারী</option>
+          </select>
+        </div>
+        <div class="flex items-end gap-2">
+          <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl text-sm font-medium transition-colors cursor-pointer"><i class="fas fa-search ml-1"></i>খুঁজুন</button>
+          <a href="/admin/donors" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-2 rounded-xl text-sm font-medium transition-colors text-center no-underline">রিসেট</a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Stats -->
+    <div class="flex flex-wrap gap-3 mb-4 text-xs">
+      <span class="px-3 py-1.5 bg-gray-100 rounded-lg text-gray-600">মোট: <%= donors.length %> জন</span>
+      <span class="px-3 py-1.5 bg-amber-50 rounded-lg text-amber-600">বিচারাধীন: <%= donors.filter(v => v.status === 'pending').length %> জন</span>
+      <span class="px-3 py-1.5 bg-emerald-50 rounded-lg text-emerald-600">অনুমোদিত: <%= donors.filter(v => v.status === 'approved').length %> জন</span>
+      <span class="px-3 py-1.5 bg-red-50 rounded-lg text-red-600">বাতিল: <%= donors.filter(v => v.status === 'rejected').length %> জন</span>
+    </div>
+
+    <% if (typeof editDonor !== 'undefined' && editDonor) { %>
+    <div class="admin-form-card bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6" id="donorForm">
+      <h2 class="text-lg font-bold text-emerald-700 mb-5"><i class="fas fa-pen ml-2"></i>রক্তদাতা সম্পাদনা</h2>
+      <form action="/admin/donors/<%= editDonor.id %>" method="POST" enctype="multipart/form-data">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">নাম *</label><input type="text" name="name" value="<%= editDonor.name %>" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">রক্তের গ্রুপ *</label><select name="bloodGroup" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"><option value="A+" <%= editDonor.bloodGroup === 'A+' ? 'selected' : '' %>>A+</option><option value="A-" <%= editDonor.bloodGroup === 'A-' ? 'selected' : '' %>>A-</option><option value="B+" <%= editDonor.bloodGroup === 'B+' ? 'selected' : '' %>>B+</option><option value="B-" <%= editDonor.bloodGroup === 'B-' ? 'selected' : '' %>>B-</option><option value="AB+" <%= editDonor.bloodGroup === 'AB+' ? 'selected' : '' %>>AB+</option><option value="AB-" <%= editDonor.bloodGroup === 'AB-' ? 'selected' : '' %>>AB-</option><option value="O+" <%= editDonor.bloodGroup === 'O+' ? 'selected' : '' %>>O+</option><option value="O-" <%= editDonor.bloodGroup === 'O-' ? 'selected' : '' %>>O-</option></select></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">ফোন *</label><input type="text" name="phone" value="<%= editDonor.phone %>" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">ইমেইল</label><input type="email" name="email" value="<%= editDonor.email || '' %>" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700 mb-1.5">ঠিকানা</label><input type="text" name="address" value="<%= editDonor.address || '' %>" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">প্রোফাইল ছবি</label>
+            <input type="file" name="image" accept="image/*" class="w-full px-4 py-3 border border-gray-200 rounded-xl file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:text-emerald-700 file:text-sm file:font-medium hover:file:bg-emerald-100 bg-white text-sm">
+<% if (editDonor.image) { %>
+              <div class="mt-2"><img src="<%= editDonor.image %>" class="w-16 h-16 rounded-lg object-cover border border-gray-200"></div>
+            <% } %>
+          </div>
+        </div>
+        <div class="flex gap-3 mt-6">
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-colors"><i class="fas fa-save ml-2"></i>হালনাগাদ</button>
+          <a href="/admin/donors" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-5 py-2.5 rounded-xl text-sm font-medium transition-colors"><i class="fas fa-times ml-2"></i>বাতিল</a>
+        </div>
+      </form>
+    </div>
+    <% } %>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6 hidden" id="donorFormNew">
+      <h2 class="text-lg font-bold text-emerald-700 mb-5"><i class="fas fa-plus ml-2"></i>নতুন রক্তদাতা</h2>
+      <form action="/admin/donors" method="POST" enctype="multipart/form-data">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">নাম *</label><input type="text" name="name" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">রক্তের গ্রুপ *</label><select name="bloodGroup" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"><option value="A+">A+</option><option value="A-">A-</option><option value="B+">B+</option><option value="B-">B-</option><option value="AB+">AB+</option><option value="AB-">AB-</option><option value="O+">O+</option><option value="O-">O-</option></select></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">ফোন *</label><input type="text" name="phone" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">ইমেইল</label><input type="email" name="email" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700 mb-1.5">ঠিকানা</label><input type="text" name="address" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">প্রোফাইল ছবি</label><input type="file" name="image" accept="image/*" class="w-full px-4 py-3 border border-gray-200 rounded-xl file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:text-emerald-700 file:text-sm file:font-medium hover:file:bg-emerald-100 bg-white text-sm"></div>
+        </div>
+        <div class="flex gap-3 mt-6">
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-colors"><i class="fas fa-save ml-2"></i>সংরক্ষণ</button>
+          <button type="button" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-5 py-2.5 rounded-xl text-sm font-medium transition-colors" onclick="hideForm()"><i class="fas fa-times ml-2"></i>বাতিল</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
+      <div class="relative">
+        <i class="fas fa-search absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+        <input type="text" class="table-search pr-10 pl-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none w-full sm:w-64 bg-white" placeholder="🔍 খুঁজুন...">
+      </div>
+      <span class="text-xs text-gray-400">মোট: <%= donors.length %> জন</span>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-x-auto">
+      <table class="w-full min-w-[1000px]">
+        <thead><tr>
+          <th class="px-3 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">ছবি</th>
+          <th class="px-3 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">আবেদন আইডি</th>
+          <th class="px-3 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">নাম</th>
+          <th class="px-3 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">রক্তের গ্রুপ</th>
+          <th class="px-3 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">ফোন</th>
+          <th class="px-3 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">ডোনার আইডি</th>
+          <th class="px-3 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">স্ট্যাটাস</th>
+          <th class="px-3 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">জমার তারিখ</th>
+          <th class="px-3 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">কার্যক্রম</th>
+        </tr></thead>
+        <tbody>
+          <% if (donors && donors.length) { %>
+            <% donors.forEach(d => { %>
+            <tr class="hover:bg-gray-50/50">
+              <td class="px-3 py-3 text-sm border-b border-gray-50">
+                <a href="/admin/donors/<%= d.id %>">
+                  <% if (d.photo || d.image) { %><img src="<%= d.photo || d.image %>" class="w-9 h-9 rounded-full object-cover"><% } else { %><span class="w-9 h-9 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 font-bold text-xs"><%= (d.name || '?').charAt(0) %></span><% } %>
+                </a>
+              </td>
+              <td class="px-3 py-3 text-sm border-b border-gray-50"><a href="/admin/donors/<%= d.id %>" class="text-emerald-600 hover:text-emerald-700 font-mono text-xs no-underline"><%= d.application_id || '#'+d.id %></a></td>
+              <td class="px-3 py-3 text-sm font-medium text-gray-800 border-b border-gray-50"><a href="/admin/donors/<%= d.id %>" class="text-gray-800 no-underline hover:text-emerald-600"><%= d.name %></a></td>
+              <td class="px-3 py-3 text-sm text-gray-700 border-b border-gray-50"><span class="inline-block px-2.5 py-1 rounded-full text-xs font-medium bg-red-50 text-red-600"><%= d.blood_group || d.bloodGroup || '-' %></span></td>
+              <td class="px-3 py-3 text-sm text-gray-600 border-b border-gray-50" dir="ltr"><%= d.mobile || d.phone || '-' %></td>
+              <td class="px-3 py-3 text-sm border-b border-gray-50"><span class="font-mono text-xs font-medium text-gray-700"><%= d.donor_id || '-' %></span></td>
+              <td class="px-3 py-3 text-sm border-b border-gray-50">
+                <span class="inline-block px-2.5 py-1 rounded-full text-xs font-medium <%= d.status === 'approved' ? 'bg-emerald-50 text-emerald-600' : d.status === 'rejected' ? 'bg-red-50 text-red-600' : 'bg-amber-50 text-amber-600' %>">
+                  <%= d.status === 'approved' ? 'গৃহীত' : d.status === 'rejected' ? 'বাতিল' : 'বিচারাধীন' %>
+                </span>
+              </td>
+              <td class="px-3 py-3 text-xs text-gray-400 border-b border-gray-50"><%= new Date(d.createdAt).toLocaleDateString('bn-BD') %></td>
+              <td class="px-3 py-3 text-sm border-b border-gray-50">
+                <div class="flex gap-1.5 flex-wrap">
+                  <a href="/admin/donors/<%= d.id %>" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-700 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors no-underline"><i class="fas fa-eye ml-0.5"></i>দেখুন</a>
+                  <a href="/admin/donors/<%= d.id %>" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors no-underline"><i class="fas fa-eye ml-0.5"></i>প্রিভিউ</a>
+                  <a href="/admin/donors/edit/<%= d.id %>" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors no-underline"><i class="fas fa-pen"></i></a>
+                  <form action="/admin/donors/<%= d.id %>" method="POST" style="display:inline;">
+                    <input type="hidden" name="_method" value="DELETE">
+                    <button type="button" class="bg-red-50 hover:bg-red-100 text-red-600 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors" data-confirm="<%= d.name %>-কে মুছবেন?"><i class="fas fa-trash"></i></button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            <% }) %>
+          <% } else { %>
+            <tr><td colspan="9" class="px-4 py-12 text-center">
+              <div class="text-4xl text-gray-300 mb-3"><i class="fas fa-droplet"></i></div>
+              <p class="text-gray-400 text-sm">কোনো রক্তদাতা নেই</p>
+            </td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <div class="text-5xl mb-3">⚠️</div>
+    <h3 class="text-lg font-bold text-gray-800 mb-2">নিশ্চিত করুন</h3>
+    <p class="text-gray-500 text-sm mb-6" id="confirmMsg">আপনি কি নিশ্চিত?</p>
+    <div class="flex gap-3 justify-center">
+      <button class="bg-red-500 hover:bg-red-600 text-white px-6 py-2.5 rounded-xl text-sm font-medium transition-colors" id="confirmYes">হ্যাঁ</button>
+      <button class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2.5 rounded-xl text-sm font-medium transition-colors" id="confirmNo">বাতিল</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/admin.js?v=7"></script>
+<script src="/js/admin-modern.js?v=1"></script>
+<script>
+
+
+
+const toast = document.getElementById('adminToast');
+if (toast && toast.textContent.trim()) { toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 4000); }
+function showForm() { document.getElementById('donorFormNew').classList.remove('hidden'); }
+function hideForm() { document.getElementById('donorFormNew').classList.add('hidden'); }
+</script>
+</body>
+</html>

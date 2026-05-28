@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>বাল্ক ইম্পোর্ট</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/css/tailwind.css">
+  <link rel="stylesheet" href="/css/custom.css?v=7">
+  <link rel="stylesheet" href="/css/admin-modern.css?v=1">
+</head>
+<body class="font-bengali bg-gray-50 admin-body">
+<div class="admin-toast" id="adminToast"><%= toastMsg || '' %></div>
+<%- include('../partials/admin-topbar', { pageTitle: 'বাল্ক ইম্পোর্ট', sessionUser: user }) %>
+<div class="admin-layout">
+  <%- include('../partials/admin-sidebar', { currentPage: 'import' }) %>
+  <main class="admin-content">
+    <div class="admin-page-header">
+      <div>
+        <h1><i class="fas fa-upload" style="color:var(--admin-primary)"></i> বাল্ক ইম্পোর্ট</h1>
+        <p>CSV/Excel ফাইল থেকে ডাটা ইম্পোর্ট করুন</p>
+      </div>
+    </div>
+
+    <% if (errors && errors.length) { %>
+      <div class="admin-alert admin-alert-danger">
+        <i class="fas fa-exclamation-circle"></i>
+        <ul style="margin:4px 0 0 16px;padding:0">
+          <% errors.forEach(e => { %><li><%= e %></li><% }) %>
+        </ul>
+      </div>
+    <% } %>
+
+    <% if (toastMsg && !toastType) { %>
+      <div class="admin-alert admin-alert-success"><i class="fas fa-check-circle"></i> <%= toastMsg %></div>
+    <% } %>
+
+    <% if (preview && preview.length) { %>
+      <div class="admin-card" style="margin-bottom:20px">
+        <div class="admin-card-header">
+          <h3><i class="fas fa-eye"></i> ইম্পোর্ট প্রিভিউ</h3>
+          <span class="admin-badge admin-badge-primary"><%= preview.length %> টি রেকর্ড</span>
+        </div>
+        <div class="admin-card-body" style="overflow-x:auto">
+          <table class="admin-table" data-sortable>
+            <thead>
+              <tr>
+                <% Object.keys(preview[0]).filter(k => !k.startsWith('_')).forEach(h => { %>
+                  <th><%= h %></th>
+                <% }) %>
+              </tr>
+            </thead>
+            <tbody>
+              <% preview.forEach(r => { %>
+                <tr>
+                  <% Object.keys(r).filter(k => !k.startsWith('_')).forEach(k => { %>
+                    <td><%= r[k] %></td>
+                  <% }) %>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+        <div class="admin-card-footer">
+          <form method="POST" action="/admin/import/confirm" style="display:inline">
+            <input type="hidden" name="type" value="<%= importType %>">
+            <input type="hidden" name="data" value='<%= JSON.stringify(preview).replace(/'/g,"&#39;") %>'>
+            <button type="submit" class="admin-btn admin-btn-success"><i class="fas fa-check"></i> ইম্পোর্ট নিশ্চিত করুন</button>
+          </form>
+          <a href="/admin/import" class="admin-btn admin-btn-secondary"><i class="fas fa-times"></i> বাতিল করুন</a>
+        </div>
+      </div>
+    <% } %>
+
+    <% if (duplicates && duplicates.length) { %>
+      <div class="admin-card" style="margin-bottom:20px;border-color:var(--admin-warning)">
+        <div class="admin-card-header">
+          <h3><i class="fas fa-exclamation-triangle" style="color:var(--admin-warning)"></i> ডুপ্লিকেট রেকর্ড (ইম্পোর্ট হবে না)</h3>
+          <span class="admin-badge admin-badge-warning"><%= duplicates.length %> টি</span>
+        </div>
+        <div class="admin-card-body" style="overflow-x:auto">
+          <table class="admin-table">
+            <thead><tr><th>লাইন</th><th>নাম</th><th>মোবাইল</th></tr></thead>
+            <tbody>
+              <% duplicates.forEach(r => { %>
+                <tr><td><%= r._line %></td><td><%= r.name %></td><td><%= r.mobile %></td></tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% } %>
+
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <h3><i class="fas fa-file-upload"></i> ফাইল আপলোড</h3>
+      </div>
+      <div class="admin-card-body">
+        <form method="POST" action="/admin/import/preview" enctype="multipart/form-data">
+          <div class="admin-form-group">
+            <label class="admin-form-label">ডাটার ধরন</label>
+            <select name="type" class="admin-form-input">
+              <option value="members" <%= importType === 'members' ? 'selected' : '' %>>সদস্য</option>
+              <option value="volunteers" <%= importType === 'volunteers' ? 'selected' : '' %>>স্বেচ্ছাসেবক</option>
+              <option value="donors" <%= importType === 'donors' ? 'selected' : '' %>>রক্তদাতা</option>
+            </select>
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-form-label">CSV বা Excel ফাইল</label>
+            <input type="file" name="file" accept=".csv,.xlsx,.xls" class="admin-form-input" required>
+            <div class="admin-form-help">CSV, XLSX বা XLS ফরম্যাট গ্রহণযোগ্য</div>
+          </div>
+          <div class="admin-form-actions">
+            <button type="submit" class="admin-btn admin-btn-primary"><i class="fas fa-eye"></i> প্রিভিউ দেখুন</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <h3><i class="fas fa-info-circle"></i> নির্দেশিকা</h3>
+      </div>
+      <div class="admin-card-body" style="font-size:13px;line-height:1.8;color:var(--admin-text-secondary)">
+        <p><i class="fas fa-check-circle" style="color:var(--admin-success)"></i> CSV ফাইলের প্রথম লাইনে কলামের নাম (হেডার) থাকতে হবে (যেমন: name, phone, address, blood_group)</p>
+        <p><i class="fas fa-check-circle" style="color:var(--admin-success)"></i> সদস্যের জন্য শুধু name আবশ্যক</p>
+        <p><i class="fas fa-check-circle" style="color:var(--admin-success)"></i> স্বেচ্ছাসেবক ও রক্তদাতার জন্য name ও mobile আবশ্যক</p>
+        <p><i class="fas fa-check-circle" style="color:var(--admin-success)"></i> ডুপ্লিকেট (একই নাম ও মোবাইল) রেকর্ড ইম্পোর্ট করা হবে না</p>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="/js/admin.js?v=7"></script>
+<script src="/js/admin-modern.js?v=1"></script>
+</body>
+</html>

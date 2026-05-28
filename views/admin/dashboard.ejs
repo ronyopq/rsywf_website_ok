@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>প্রশাসক প্যানেল - ড্যাশবোর্ড</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/css/tailwind.css">
+  <link rel="stylesheet" href="/css/custom.css?v=7">
+  <link rel="stylesheet" href="/css/admin-modern.css?v=1">
+</head>
+<body class="font-bengali bg-gray-50 admin-body">
+<div class="admin-toast" id="adminToast"><%= toastMsg || '' %></div>
+
+<%- include('../partials/admin-topbar', { pageTitle: 'ড্যাশবোর্ড', sessionUser: user }) %>
+
+<div class="admin-layout">
+  <%- include('../partials/admin-sidebar', { currentPage: 'dashboard' }) %>
+  <main class="admin-content">
+    <div class="admin-dashboard">
+      <!-- Welcome Section -->
+      <div class="admin-welcome">
+        <div class="admin-welcome-text">
+          <h1><span id="greeting"></span>, <%= user.name %></h1>
+          <p><i class="far fa-calendar-alt ml-1"></i> আজ <span id="todayDate"></span> &bull; সিস্টেম অনলাইন</p>
+        </div>
+        <div class="admin-welcome-actions">
+          <a href="/admin/volunteers?status=pending" class="admin-btn admin-btn-primary admin-btn-sm">
+            <i class="fas fa-hand-holding-heart"></i> আবেদন পর্যালোচনা
+          </a>
+          <a href="/admin/members" class="admin-btn" style="background:rgba(255,255,255,0.2);color:#fff;border-color:rgba(255,255,255,0.3)">
+            <i class="fas fa-user-plus"></i> সদস্য যুক্ত
+          </a>
+          <a href="/admin/backup" class="admin-btn" style="background:rgba(255,255,255,0.2);color:#fff;border-color:rgba(255,255,255,0.3)">
+            <i class="fas fa-database"></i> ব্যাকআপ
+          </a>
+        </div>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="admin-stats-grid">
+        <% const cards = [
+          { count: memberCount, label: 'সদস্য', icon: 'fa-users', desc: 'সকল সদস্য', link: '/admin/members', color: 'primary' },
+          { count: projectCount, label: 'প্রকল্প', icon: 'fa-list-check', desc: 'বর্তমান প্রকল্প', link: '/admin/projects', color: 'info' },
+          { count: volunteerCount, label: 'স্বেচ্ছাসেবক', icon: 'fa-hand-holding-heart', desc: 'সকল স্বেচ্ছাসেবক', link: '/admin/volunteers', color: 'accent' },
+          { count: pendingVolunteers || 0, label: 'অপেক্ষমাণ আবেদন', icon: 'fa-clock', desc: 'অনুমোদনের অপেক্ষায়', link: '/admin/volunteers?status=pending', color: 'warning' },
+          { count: donorCount || 0, label: 'রক্তদাতা', icon: 'fa-droplet', desc: 'নিবন্ধিত রক্তদাতা', link: '/admin/donors', color: 'danger' },
+          { count: galleryCount, label: 'গ্যালারি', icon: 'fa-images', desc: 'মোট ছবি', link: '/admin/gallery', color: 'primary' },
+          { count: noticeCount || 0, label: 'নোটিশ', icon: 'fa-bullhorn', desc: 'সকল নোটিশ', link: '/admin/notices', color: 'info' },
+          { count: newsCount || 0, label: 'নিউজ', icon: 'fa-newspaper', desc: 'সকল নিউজ', link: '/admin/news', color: 'primary' },
+          { count: eventCount, label: 'ইভেন্ট', icon: 'fa-calendar', desc: 'সকল ইভেন্ট', link: '/admin/events', color: 'accent' },
+          { count: blogCount, label: 'ব্লগ', icon: 'fa-blog', desc: 'সকল ব্লগ', link: '/admin/blogs', color: 'warning' },
+          { count: videoCount || 0, label: 'ভিডিও', icon: 'fa-video', desc: 'ভিডিও গ্যালারি', link: '/admin/videos', color: 'info' },
+          { count: testimonialCount, label: 'প্রশংসাপত্র', icon: 'fa-star', desc: 'সকল প্রশংসাপত্র', link: '/admin/testimonials', color: 'accent' },
+          { count: unread, label: 'অপঠিত বার্তা', icon: 'fa-message', desc: 'নতুন বার্তা', link: '/admin/contacts', color: 'danger' },
+          { count: memberRegCount || 0, label: 'সদস্য নিবন্ধন', icon: 'fa-user-plus', desc: 'নতুন অনুরোধ', link: '/admin/member-registrations', color: 'warning' },
+        ] %>
+        <% cards.forEach(c => { %>
+        <a href="<%= c.link %>" class="admin-stat-card">
+          <div class="admin-stat-card-icon <%= c.color %>">
+            <i class="fas <%= c.icon %>"></i>
+          </div>
+          <div class="admin-stat-card-body">
+            <div class="admin-stat-card-value"><%= c.count %></div>
+            <div class="admin-stat-card-label"><%= c.label %></div>
+            <div class="admin-stat-card-desc"><%= c.desc %></div>
+          </div>
+        </a>
+        <% }) %>
+      </div>
+
+      <!-- Analytics + Quick Actions -->
+      <div class="admin-section-grid" style="margin-bottom:24px">
+        <!-- Visits -->
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <h3><i class="fas fa-chart-line" style="color:var(--admin-primary)"></i> ভিজিট ওভারভিউ</h3>
+          </div>
+          <div class="admin-card-body">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <% const an = [
+                { val: analytics.totalVisits || 0, label: 'মোট ভিজিটর', icon: 'fa-globe' },
+                { val: analytics.todayVisits || 0, label: 'আজকের ভিজিটর', icon: 'fa-calendar-day' },
+                { val: totalPageViews, label: 'মোট পেজ ভিউ', icon: 'fa-eye' },
+                { val: (analytics.visitsByDay && analytics.visitsByDay.length > 0 ? analytics.visitsByDay[analytics.visitsByDay.length - 1].uniqueCount || 0 : 0), label: 'আজকের ইউনিক', icon: 'fa-users' },
+              ] %>
+              <% an.forEach(a => { %>
+              <div style="background:#f9fafb;border-radius:8px;padding:12px;text-align:center">
+                <div style="font-size:22px;font-weight:800;color:var(--admin-text)"><%= a.val %></div>
+                <div style="font-size:11px;color:var(--admin-text-muted);margin-top:2px"><i class="fas <%= a.icon %>"></i> <%= a.label %></div>
+              </div>
+              <% }) %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <h3><i class="fas fa-bolt" style="color:var(--admin-accent)"></i> কুইক অ্যাকশন</h3>
+          </div>
+          <div class="admin-card-body">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <a href="/admin/news" class="admin-btn admin-btn-secondary admin-btn-sm"><i class="fas fa-newspaper"></i> নতুন নিউজ</a>
+              <a href="/admin/gallery" class="admin-btn admin-btn-secondary admin-btn-sm"><i class="fas fa-images"></i> ছবি আপলোড</a>
+              <a href="/admin/members" class="admin-btn admin-btn-secondary admin-btn-sm"><i class="fas fa-user-plus"></i> সদস্য যুক্ত</a>
+              <a href="/admin/events" class="admin-btn admin-btn-secondary admin-btn-sm"><i class="fas fa-calendar-plus"></i> নতুন ইভেন্ট</a>
+              <a href="/admin/projects" class="admin-btn admin-btn-secondary admin-btn-sm"><i class="fas fa-folder-open"></i> নতুন প্রকল্প</a>
+              <a href="/admin/backup/export" class="admin-btn admin-btn-secondary admin-btn-sm"><i class="fas fa-download"></i> ব্যাকআপ নিন</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts & Top Pages -->
+      <div class="admin-section-grid" style="margin-bottom:24px">
+        <!-- Top Pages -->
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <h3><i class="fas fa-file-alt" style="color:var(--admin-primary)"></i> সর্বাধিক ভিউ করা পেজ</h3>
+          </div>
+          <div class="admin-card-body" style="padding:12px 20px">
+            <% if (topPages && topPages.length > 0) { %>
+              <div style="display:flex;flex-direction:column;gap:4px">
+                <% topPages.forEach((page, i) => { %>
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:6px;background:<%= i % 2 === 0 ? '#f9fafb' : 'transparent' %>">
+                  <div style="display:flex;align-items:center;gap:8px;font-size:13px">
+                    <span style="width:24px;height:24px;border-radius:6px;background:<%= i < 3 ? 'var(--admin-primary-lighter)' : '#f3f4f6' %>;color:<%= i < 3 ? 'var(--admin-primary)' : 'var(--admin-text-muted)' %>;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px"><%= i + 1 %></span>
+                    <span style="color:var(--admin-text-secondary);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><%= page.path %></span>
+                  </div>
+                  <span style="font-weight:700;font-size:13px;color:var(--admin-primary)"><%= page.count %></span>
+                </div>
+                <% }) %>
+              </div>
+            <% } else { %>
+              <div class="admin-empty" style="padding:30px 20px">
+                <div class="admin-empty-icon"><i class="fas fa-chart-bar"></i></div>
+                <div class="admin-empty-title">কোনো ভিউ ডেটা নেই</div>
+              </div>
+            <% } %>
+          </div>
+        </div>
+
+        <!-- Overview Chart -->
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <h3><i class="fas fa-chart-bar" style="color:#3b82f6"></i> ওভারভিউ</h3>
+          </div>
+          <div class="admin-card-body">
+            <div style="min-height:220px"><canvas id="overviewChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Visits Chart -->
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <h3><i class="fas fa-chart-line" style="color:var(--admin-primary)"></i> গত ৩০ দিনের ভিজিট</h3>
+          </div>
+          <div class="admin-card-body">
+            <div style="min-height:220px"><canvas id="visitsChart"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity Row -->
+      <div class="admin-section-grid" style="margin-bottom:24px">
+        <!-- Recent Contacts -->
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <h3><i class="fas fa-envelope" style="color:#6366f1"></i> সাম্প্রতিক বার্তা</h3>
+            <a href="/admin/contacts" class="admin-section-link">সব দেখুন</a>
+          </div>
+          <div class="admin-card-body" style="padding:12px 20px">
+            <% if (recentContacts && recentContacts.length > 0) { %>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <% recentContacts.forEach(contact => { %>
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px;border-radius:8px;background:<%= contact.read ? '#f9fafb' : 'var(--admin-primary-lighter)' %>">
+                  <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#818cf8);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:700;font-size:12px"><%= contact.name.charAt(0) %></div>
+                  <div style="flex:1;min-width:0">
+                    <div style="display:flex;align-items:center;gap:6px">
+                      <span style="font-weight:600;font-size:13px;color:var(--admin-text)"><%= contact.name %></span>
+                      <% if (!contact.read) { %><span class="admin-badge admin-badge-primary" style="font-size:9px;padding:1px 6px">নতুন</span><% } %>
+                    </div>
+                    <div style="font-size:12px;color:var(--admin-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><%= contact.subject || 'কোনো বিষয় নেই' %></div>
+                    <div style="font-size:10px;color:var(--admin-text-muted);margin-top:2px"><%= new Date(contact.createdAt).toLocaleDateString('bn-BD') %></div>
+                  </div>
+                </div>
+                <% }) %>
+              </div>
+            <% } else { %>
+              <div class="admin-empty" style="padding:30px 20px">
+                <div class="admin-empty-icon"><i class="fas fa-envelope-open-text"></i></div>
+                <div class="admin-empty-title">কোনো সাম্প্রতিক বার্তা নেই</div>
+              </div>
+            <% } %>
+          </div>
+        </div>
+
+        <!-- Recent Volunteers -->
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <h3><i class="fas fa-hand-holding-heart" style="color:#f43f5e"></i> নতুন স্বেচ্ছাসেবক</h3>
+            <a href="/admin/volunteers" class="admin-section-link">সব দেখুন</a>
+          </div>
+          <div class="admin-card-body" style="padding:12px 20px">
+            <% if (recentVolunteers && recentVolunteers.length > 0) { %>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <% recentVolunteers.forEach(vol => { %>
+                <div style="display:flex;align-items:flex-start;gap:10px;padding:10px;border-radius:8px;background:#f9fafb">
+                  <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#f43f5e,#fb7185);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:700;font-size:12px"><%= vol.name.charAt(0) %></div>
+                  <div style="flex:1;min-width:0">
+                    <span style="font-weight:600;font-size:13px;color:var(--admin-text)"><%= vol.name %></span>
+                    <div style="font-size:12px;color:var(--admin-text-secondary)"><%= vol.phone || '—' %></div>
+                    <div style="font-size:10px;color:var(--admin-text-muted);margin-top:2px"><%= new Date(vol.createdAt).toLocaleDateString('bn-BD') %></div>
+                  </div>
+                  <span class="admin-badge <%= vol.status === 'approved' ? 'admin-badge-success' : 'admin-badge-warning' %>"><%= vol.status === 'approved' ? 'অনুমোদিত' : 'অপেক্ষমাণ' %></span>
+                </div>
+                <% }) %>
+              </div>
+            <% } else { %>
+              <div class="admin-empty" style="padding:30px 20px">
+                <div class="admin-empty-icon"><i class="fas fa-hand-holding-heart"></i></div>
+                <div class="admin-empty-title">কোনো সাম্প্রতিক স্বেচ্ছাসেবক নেই</div>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="/js/admin.js?v=7"></script>
+<script src="/js/admin-modern.js?v=1"></script>
+<script>
+(function() {
+  const toast = document.getElementById('adminToast');
+  if (toast && toast.textContent.trim()) { toast.classList.add('show'); setTimeout(function(){ toast.classList.remove('show') }, 4000); }
+
+  // Greeting
+  var now = new Date(), hour = now.getHours();
+  var g = hour < 12 ? 'শুভ সকাল' : hour < 17 ? 'শুভ বিকাল' : hour < 20 ? 'শুভ সন্ধ্যা' : 'শুভ রাত্রি';
+  document.getElementById('greeting').textContent = g;
+
+  // Bengali date
+  var bdMonths = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+  var bdDays = ['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+  document.getElementById('todayDate').textContent = bdDays[now.getDay()] + ', ' + now.getDate() + ' ' + bdMonths[now.getMonth()] + ' ' + now.getFullYear();
+
+  // Charts
+  document.addEventListener('DOMContentLoaded', function() {
+    try {
+      var ctx = document.getElementById('overviewChart');
+      if (ctx) { new Chart(ctx.getContext('2d'), { type:'bar', data:{ labels:['সদস্য','প্রকল্প','গ্যালারি','ব্লগ','ইভেন্ট','স্বেচ্ছা','নিউজ'], datasets:[{ label:'বর্তমান সংখ্যা', data:[<%= memberCount %>,<%= projectCount %>,<%= galleryCount %>,<%= blogCount %>,<%= eventCount %>,<%= volunteerCount %>,<%= newsCount %>], backgroundColor:['rgba(16,185,129,0.2)','rgba(59,130,246,0.2)','rgba(236,72,153,0.2)','rgba(168,85,247,0.2)','rgba(245,158,11,0.2)','rgba(249,115,22,0.2)','rgba(14,165,233,0.2)'], borderColor:['#10b981','#3b82f6','#ec4899','#a855f7','#f59e0b','#f97316','#0ea5e9'], borderWidth:2, borderRadius:6, borderSkipped:false }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} }, scales:{ y:{ beginAtZero:true, grid:{color:'#f3f4f6',drawBorder:false}, ticks:{stepSize:1} }, x:{ grid:{display:false,drawBorder:false} } } } }); }
+    } catch(e) { console.log('Chart error:', e); }
+
+    try {
+      var visitsCtx = document.getElementById('visitsChart');
+      if (visitsCtx) {
+        var visitsByDay = <%- JSON.stringify((analytics.visitsByDay || []).slice(-30)) %>;
+        var visitLabels = visitsByDay.map(function(d){ var p=d.date.split('-'); return p[2]+'/'+p[1]; });
+        var visitCounts = visitsByDay.map(function(d){ return d.count||0; });
+        new Chart(visitsCtx.getContext('2d'), { type:'line', data:{ labels:visitLabels, datasets:[{ label:'ভিজিট', data:visitCounts, fill:true, backgroundColor:'rgba(16,185,129,0.08)', borderColor:'#10b981', borderWidth:2, pointBackgroundColor:'#10b981', pointBorderColor:'#fff', pointBorderWidth:2, pointRadius:3, tension:0.35 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} }, scales:{ y:{ beginAtZero:true, grid:{color:'#f3f4f6',drawBorder:false}, ticks:{stepSize:1} }, x:{ grid:{display:false,drawBorder:false}, ticks:{ maxRotation:45, font:{size:10} } } } } });
+      }
+    } catch(e) { console.log('Chart error:', e); }
+  });
+
+  // Global Search (uses topbar search input)
+  var searchInput = document.getElementById('adminGlobalSearch');
+  var searchResults = document.getElementById('adminSearchResults');
+  if (!searchResults && searchInput) {
+    searchResults = document.createElement('div');
+    searchResults.id = 'adminSearchResults';
+    searchResults.className = 'hidden';
+    searchResults.style.cssText = 'position:fixed;top:56px;left:50%;transform:translateX(-50%);width:400px;max-height:300px;overflow-y:auto;background:#fff;border:1px solid #e5e7eb;border-radius:8px;box-shadow:0 10px 25px rgba(0,0,0,0.1);z-index:6000';
+    searchInput.parentElement.style.position = 'relative';
+    searchInput.parentElement.appendChild(searchResults);
+  }
+  var searchTimeout;
+  if (searchInput && searchResults) {
+    searchInput.addEventListener('input', function(e) {
+      clearTimeout(searchTimeout);
+      var query = e.target.value.trim();
+      if (!query) { searchResults.classList.add('hidden'); return; }
+      searchTimeout = setTimeout(async function() {
+        try {
+          var res = await fetch('/admin/search?q=' + encodeURIComponent(query));
+          var data = await res.json();
+          searchResults.innerHTML = '';
+          if (data.length === 0) { searchResults.innerHTML = '<div class="p-4 text-center text-sm" style="color:var(--admin-text-muted)">কোনো ফলাফল পাওয়া যায়নি</div>'; }
+          else {
+            data.forEach(function(item) {
+              var a = document.createElement('a'); a.href = item.link;
+              a.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 14px;text-decoration:none;color:var(--admin-text);border-bottom:1px solid #f3f4f6;font-size:13px';
+              a.innerHTML = '<span style="width:28px;height:28px;border-radius:6px;background:var(--admin-primary-lighter);color:var(--admin-primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0">' + item.type.charAt(0) + '</span><span style="flex:1">' + item.title + '</span><span style="font-size:11px;color:var(--admin-text-muted)">' + item.type + '</span>';
+              a.addEventListener('mouseenter', function(){ this.style.background = '#f9fafb'; });
+              a.addEventListener('mouseleave', function(){ this.style.background = ''; });
+              searchResults.appendChild(a);
+            });
+          }
+          searchResults.classList.remove('hidden');
+        } catch(err) { console.error(err); }
+      }, 300);
+    });
+    document.addEventListener('click', function(e) {
+      if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) searchResults.classList.add('hidden');
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ব্যাকআপ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/css/tailwind.css">
+  <link rel="stylesheet" href="/css/custom.css?v=7">
+  <link rel="stylesheet" href="/css/admin-modern.css?v=1">
+</head>
+<body class="font-bengali bg-gray-50 admin-body">
+<div class="admin-toast" id="adminToast"><%= toastMsg || '' %></div>
+
+<%- include('../partials/admin-topbar', { pageTitle: 'ব্যাকআপ', sessionUser: user }) %>
+
+<div class="admin-layout">
+  <%- include('../partials/admin-sidebar', { currentPage: 'backup' }) %>
+
+  <main class="admin-content">
+    <div class="admin-page-header flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+      <h1 class="text-xl lg:text-2xl font-bold text-gray-800"><i class="fas fa-database ml-3 text-emerald-600"></i>ব্যাকআপ</h1>
+    </div>
+
+    <div class="admin-form-card bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
+      <h2 class="text-lg font-bold text-emerald-700 mb-5"><i class="fas fa-download ml-2"></i>এক্সপোর্ট (ব্যাকআপ নিন)</h2>
+      <p class="text-gray-500 text-sm mb-5">সমস্ত ডেটা একটি JSON ফাইল হিসেবে ডাউনলোড করুন।</p>
+      <a href="/admin/backup/export" class="inline-block bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl text-sm font-medium transition-colors"><i class="fas fa-file-export ml-2"></i>ডাউনলোড ব্যাকআপ</a>
+    </div>
+
+    <div class="admin-form-card bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <h2 class="text-lg font-bold text-emerald-700 mb-5"><i class="fas fa-upload ml-2"></i>ইম্পোর্ট (পুনরুদ্ধার)</h2>
+      <div class="bg-amber-50 border border-amber-200 text-amber-700 px-4 py-3 rounded-xl text-sm mb-5">
+        <i class="fas fa-exclamation-triangle ml-2"></i>সতর্কতা: ইম্পোর্ট করলে বর্তমান সমস্ত ডেটা প্রতিস্থাপিত হবে!
+      </div>
+      <form action="/admin/backup/import" method="POST" enctype="multipart/form-data">
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">ব্যাকআপ JSON ফাইল নির্বাচন করুন</label>
+          <input type="file" name="file" accept=".json" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white">
+        </div>
+        <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white px-6 py-2.5 rounded-xl text-sm font-medium transition-colors"><i class="fas fa-upload ml-2"></i>ইম্পোর্ট ও পুনরুদ্ধার</button>
+      </form>
+    </div>
+  </main>
+</div>
+
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <div class="text-5xl mb-3">⚠️</div>
+    <h3 class="text-lg font-bold text-gray-800 mb-2">নিশ্চিত করুন</h3>
+    <p class="text-gray-500 text-sm mb-6" id="confirmMsg">আপনি কি নিশ্চিত?</p>
+    <div class="flex gap-3 justify-center">
+      <button class="bg-red-500 hover:bg-red-600 text-white px-6 py-2.5 rounded-xl text-sm font-medium transition-colors" id="confirmYes">হ্যাঁ</button>
+      <button class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2.5 rounded-xl text-sm font-medium transition-colors" id="confirmNo">বাতিল</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/admin.js?v=7"></script>
+<script src="/js/admin-modern.js?v=1"></script>
+<script>
+const toast = document.getElementById('adminToast');
+if (toast && toast.textContent.trim()) { toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 4000); }
+</script>
+</body>
+</html>

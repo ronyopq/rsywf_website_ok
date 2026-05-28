@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>অফিসিয়াল ফর্ম - <%= volunteer.name %></title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Hind Siliguri',sans-serif;background:#f3f4f6;color:#1f2937;font-size:11px;line-height:1.5}
+  @page{size:A4;margin:10mm}
+  @media print{body{background:#fff;padding:0}.no-print{display:none!important}}
+  .a4-page{width:210mm;min-height:297mm;margin:20px auto;background:#fff;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,.1);page-break-after:always}
+  @media print{.a4-page{margin:0;box-shadow:none;padding:15px 20px}}
+  .org-header{display:flex;align-items:center;gap:12px;border-bottom:2px solid #059669;padding-bottom:10px;margin-bottom:14px}
+  .org-logo{width:55px;height:55px;border-radius:6px;overflow:hidden;background:#f0fdf4;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .org-logo img{width:100%;height:100%;object-fit:contain}
+  .org-info h1{font-size:16px;color:#059669;margin-bottom:1px}
+  .org-info p{font-size:9px;color:#6b7280}
+  .photo-box{width:110px;height:130px;border:2px solid #d1d5db;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f9fafb;flex-shrink:0}
+  .photo-box img{width:100%;height:100%;object-fit:cover}
+  .photo-box .no-photo{font-size:32px;color:#d1d5db}
+  .form-title{text-align:center;font-size:14px;font-weight:700;color:#1f2937;margin-bottom:12px;padding:6px;background:#f0fdf4;border-radius:6px}
+  .info-table{width:100%;border-collapse:collapse}
+  .info-table td{padding:4px 8px;border:1px solid #e5e7eb;vertical-align:top}
+  .info-table .label{font-weight:600;color:#374151;width:130px;background:#f9fafb}
+  .info-table .value{color:#1f2937}
+  .section-title{font-size:12px;font-weight:700;color:#059669;margin:10px 0 6px;padding-bottom:3px;border-bottom:1px solid #a7f3d0}
+  .signature-area{display:flex;justify-content:space-between;margin-top:20px;padding-top:12px;border-top:1px solid #d1d5db}
+  .signature-box{text-align:center}
+  .signature-box .line{width:140px;border-top:1px solid #374151;margin:6px auto 2px}
+  .signature-box .label{font-size:9px;color:#6b7280}
+  .footer-note{margin-top:10px;padding:5px;background:#fef3c7;border-radius:4px;text-align:center;font-size:9px;color:#92400e}
+  .status-badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:9px;font-weight:600;background:#d1fae5;color:#059669}
+</style>
+</head>
+<body>
+<button class="no-print" onclick="window.print()" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:10px 24px;background:#059669;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;z-index:999;font-family:'Hind Siliguri',sans-serif">
+  <i class="fas fa-print"></i> প্রিন্ট / PDF
+</button>
+
+<div class="a4-page">
+  <!-- Header with Photo -->
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+    <div style="display:flex;align-items:center;gap:12px;flex:1;">
+      <div class="org-logo">
+        <% if (settings && settings.logo) { %><img src="<%= settings.logo %>" alt="Logo"><% } else { %><i class="fas fa-hands-helping" style="font-size:24px;color:#059669"></i><% } %>
+      </div>
+      <div class="org-info">
+        <h1><%= (settings && (settings.orgFullName || settings.orgName)) || 'RSYWF' %></h1>
+        <p><%= (settings && settings.address) || '' %></p>
+        <p><%= (settings && settings.phone) ? '📞 '+settings.phone : '' %> <%= (settings && settings.email) ? '| ✉ '+settings.email : '' %></p>
+      </div>
+    </div>
+    <div class="photo-box">
+      <% if (volunteer.photo) { %><img src="<%= volunteer.photo %>"><% } else if (volunteer.image) { %><img src="<%= volunteer.image %>"><% } else { %><span class="no-photo"><i class="fas fa-user"></i></span><% } %>
+    </div>
+  </div>
+
+  <div class="form-title">স্বেচ্ছাসেবক নিবন্ধন ফরম</div>
+
+  <!-- Volunteer ID Banner -->
+  <div style="text-align:center;margin-bottom:10px;padding:6px;background:#ecfdf5;border-radius:6px;border:1px solid #a7f3d0;">
+    <span style="font-weight:700;font-size:13px;">ভলেন্টিয়া আইডি: <%= volunteer.volunteer_id || 'N/A' %></span>
+    <span style="margin:0 10px">|</span>
+    <span>স্ট্যাটাস: <span class="status-badge"><%= volunteer.status === 'approved' ? 'অনুমোদিত' : volunteer.status === 'rejected' ? 'বাতিল' : 'বিচারাধীন' %></span></span>
+  </div>
+
+  <!-- Basic Info -->
+  <div class="section-title">১. ব্যক্তিগত তথ্য</div>
+  <table class="info-table">
+    <tr><td class="label">আবেদন আইডি</td><td class="value"><%= volunteer.application_id || '#'+volunteer.id %></td><td class="label">নিবন্ধন তারিখ</td><td class="value"><%= new Date(volunteer.createdAt).toLocaleDateString('bn-BD') %></td></tr>
+    <tr><td class="label">নাম</td><td class="value"><%= volunteer.name %></td><td class="label">ভলেন্টিয়া আইডি</td><td class="value"><%= volunteer.volunteer_id || 'N/A' %></td></tr>
+    <tr><td class="label">পিতার নাম</td><td class="value"><%= volunteer.father_name || '-' %></td><td class="label">মাতার নাম</td><td class="value"><%= volunteer.mother_name || '-' %></td></tr>
+    <tr><td class="label">জন্ম তারিখ</td><td class="value"><%= volunteer.date_of_birth || '-' %></td><td class="label">লিঙ্গ</td><td class="value"><%= {male:'পুরুষ',female:'নারী',other:'অন্যান্য'}[volunteer.gender] || volunteer.gender || '-' %></td></tr>
+    <tr><td class="label">রক্তের গ্রুপ</td><td class="value"><%= volunteer.blood_group || '-' %></td><td class="label">এনআইডি/জন্ম সনদ</td><td class="value"><%= volunteer.nid_or_birth_certificate || '-' %></td></tr>
+  </table>
+
+  <!-- Contact -->
+  <div class="section-title">২. যোগাযোগের তথ্য</div>
+  <table class="info-table">
+    <tr><td class="label">মোবাইল নম্বর</td><td class="value" dir="ltr"><%= volunteer.mobile || volunteer.phone || '-' %></td><td class="label">ইমেইল</td><td class="value"><%= volunteer.email || '-' %></td></tr>
+    <tr><td class="label">বর্তমান ঠিকানা</td><td class="value" colspan="3"><%= volunteer.present_address || volunteer.address || '-' %></td></tr>
+    <tr><td class="label">স্থায়ী ঠিকানা</td><td class="value" colspan="3"><%= volunteer.permanent_address || '-' %></td></tr>
+  </table>
+
+  <!-- Education & Work -->
+  <div class="section-title">৩. শিক্ষা ও পেশাগত তথ্য</div>
+  <table class="info-table">
+    <tr><td class="label">শিক্ষাগত যোগ্যতা</td><td class="value"><%= volunteer.education || '-' %></td><td class="label">পেশা</td><td class="value"><%= volunteer.occupation || volunteer.profession || '-' %></td></tr>
+    <tr><td class="label">দক্ষতা</td><td class="value"><%= volunteer.skills || '-' %></td><td class="label">আগ্রহের ক্ষেত্র</td><td class="value"><%= volunteer.interested_work_area || '-' %></td></tr>
+  </table>
+
+  <!-- Emergency Contact -->
+  <div class="section-title">৪. জরুরি যোগাযোগ</div>
+  <table class="info-table">
+    <tr><td class="label">যোগাযোগের ব্যক্তি</td><td class="value"><%= volunteer.emergency_contact_name || '-' %></td><td class="label">মোবাইল নম্বর</td><td class="value" dir="ltr"><%= volunteer.emergency_contact_mobile || '-' %></td></tr>
+  </table>
+
+  <!-- Approval Info -->
+  <div class="section-title">৫. অনুমোদন সংক্রান্ত তথ্য</div>
+  <table class="info-table">
+    <tr><td class="label">অনুমোদনের তারিখ</td><td class="value"><%= volunteer.approval_date || '-' %></td><td class="label">যোগদানের তারিখ</td><td class="value"><%= volunteer.joining_date || volunteer.approval_date || '-' %></td></tr>
+    <tr><td class="label">অনুমোদনকারী</td><td class="value"><%= volunteer.approved_by || '-' %></td><td class="label">প্রশাসনিক নোট</td><td class="value"><%= volunteer.admin_note || '-' %></td></tr>
+  </table>
+
+  <!-- Signatures -->
+  <div class="signature-area">
+    <div class="signature-box"><div class="line"></div><div class="label">স্বেচ্ছাসেবকের স্বাক্ষর</div></div>
+    <div class="signature-box"><div class="line"></div><div class="label">প্রশাসকের স্বাক্ষর</div></div>
+    <div class="signature-box"><div class="line"></div><div class="label">সভাপতি/সম্পাদকের স্বাক্ষর</div></div>
+  </div>
+
+  <div class="signature-area" style="margin-top:8px;padding-top:4px;border-top:none">
+    <div class="signature-box"><div style="width:100px;height:60px;border:1px dashed #9ca3af;border-radius:4px;margin:auto;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:10px">সিল</div></div>
+  </div>
+
+  <div class="footer-note">এটি একটি অফিসিয়াল নথি। RSYWF কর্তৃপক্ষ কর্তৃক অনুমোদিত।</div>
+</div>
+
+</body>
+</html>

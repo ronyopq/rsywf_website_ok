@@ -1,0 +1,32 @@
+{
+  "name": "rsywf-website",
+  "version": "1.0.0",
+  "description": "NGO Website",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build:css": "npx @tailwindcss/cli -i ./public/css/input.css -o ./public/css/tailwind.css",
+    "build": "npm run build:css"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "ejs": "^3.1.9",
+    "express": "^4.18.2",
+    "express-async-errors": "^3.1.1",
+    "express-session": "^1.17.3",
+    "isomorphic-git": "^1.38.2",
+    "multer": "^1.4.5-lts.1",
+    "mysql2": "^3.22.4",
+    "nodemailer": "^8.0.8",
+    "puppeteer": "^25.1.0",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.34.5",
+    "svg-captcha": "^1.4.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.0",
+    "tailwindcss": "^4.3.0"
+  }
+}

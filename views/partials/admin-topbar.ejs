@@ -1,0 +1,58 @@
+<%
+  var pageTitle = typeof pageTitle !== 'undefined' ? pageTitle : 'প্রশাসক';
+  var user = typeof sessionUser !== 'undefined' ? sessionUser : null;
+%>
+<header class="admin-topbar" id="adminTopbar">
+  <div class="admin-topbar-inner">
+    <div class="admin-topbar-left">
+      <button class="admin-topbar-toggle" id="sidebarToggle" aria-label="সাইডবার টগল">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="admin-topbar-title">
+        <h1><%= pageTitle %></h1>
+        <nav class="admin-breadcrumb" aria-label="Breadcrumb">
+          <a href="/admin/dashboard">প্রশাসক</a>
+          <span>›</span>
+          <span><%= pageTitle %></span>
+        </nav>
+      </div>
+    </div>
+    <div class="admin-topbar-right">
+      <div class="admin-topbar-search">
+        <i class="fas fa-search"></i>
+        <input type="text" id="adminGlobalSearch" placeholder="দ্রুত সার্চ..." aria-label="সার্চ">
+      </div>
+      <div class="admin-topbar-notif-wrapper">
+        <button class="admin-topbar-icon-btn" id="notificationBtn" aria-label="বিজ্ঞপ্তি">
+          <i class="fas fa-bell"></i>
+          <span class="admin-badge-dot" id="notifBadge" style="display:none">0</span>
+        </button>
+        <div class="admin-dropdown-menu admin-notif-dropdown" id="notifDropdown">
+          <div class="admin-notif-header">
+            <span><i class="fas fa-bell"></i> বিজ্ঞপ্তি</span>
+            <button onclick="fetch('/admin/api/notifications/read-all',{method:'POST'}).then(function(){var el=document.getElementById('notifBadge');if(el){el.style.display='none';el.textContent='0'}var list=document.getElementById('notifList');if(list){list.querySelectorAll('.unread').forEach(function(x){x.classList.remove('unread')})}})" class="admin-notif-mark-read" style="background:none;border:none;color:var(--admin-primary);font-size:12px;cursor:pointer">সব পড়া হয়েছে</button>
+          </div>
+          <div class="admin-notif-list" id="notifList">
+            <div class="admin-notif-empty"><i class="fas fa-check-circle"></i><span>কোনো নোটিফিকেশন নেই</span></div>
+          </div>
+        </div>
+      </div>
+      <button class="admin-topbar-icon-btn" id="themeToggle" aria-label="থিম টগল" title="ডার্ক/লাইট মোড">
+        <i class="fas fa-moon"></i>
+      </button>
+      <div class="admin-topbar-profile" id="profileDropdown" role="button" tabindex="0" aria-haspopup="true">
+        <img src="<%= (user && user.photo) ? user.photo : '/uploads/logo/default-avatar.png' %>" alt="প্রশাসক">
+        <span><%= (user && user.name) ? user.name : 'প্রশাসক' %></span>
+        <i class="fas fa-chevron-down"></i>
+        <div class="admin-dropdown-menu" id="profileMenu">
+          <a href="/admin/settings"><i class="fas fa-user"></i> প্রোফাইল</a>
+          <a href="#" onclick="adminConfirm('পাসওয়ার্ড পরিবর্তন করতে চান?','পাসওয়ার্ড',function(c){if(c)window.location.href='/admin/settings'})"><i class="fas fa-key"></i> পাসওয়ার্ড</a>
+          <hr>
+          <a href="/" target="_blank"><i class="fas fa-globe"></i> ওয়েবসাইট</a>
+          <hr>
+          <a href="/admin/logout" style="color:#dc2626"><i class="fas fa-sign-out-alt"></i> লগআউট</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

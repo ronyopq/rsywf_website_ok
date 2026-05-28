@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= settings.orgName %> - <%= pageTitle || 'হোম' %></title>
+  <meta name="description" content="<%= typeof metaDescription !== 'undefined' ? metaDescription : (settings.seo?.metaDescription || settings.mission || '') %>">
+  <% if (settings.seo?.metaKeywords) { %><meta name="keywords" content="<%= settings.seo.metaKeywords %>"><% } %>
+  <meta property="og:title" content="<%= typeof metaTitle !== 'undefined' ? metaTitle : (settings.orgName + ' - ' + (pageTitle || 'হোম')) %>">
+  <meta property="og:description" content="<%= typeof metaDescription !== 'undefined' ? metaDescription : (settings.mission || '') %>">
+  <meta property="og:image" content="<%= typeof metaImage !== 'undefined' && metaImage ? metaImage : '/images/logo.png' %>">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="<%= typeof currentUrl !== 'undefined' ? currentUrl : '' %>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/css/tailwind.css">
+  <link rel="stylesheet" href="/css/custom.css">
+  <style>.nav-link.active{color:#059669;font-weight:600}.nav-link.active::after{content:'';position:absolute;bottom:-2px;right:0;left:0;height:3px;background:#f97316;border-radius:2px}</style>
+  <% if (settings.seo?.googleAnalyticsId) { %>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=<%= settings.seo.googleAnalyticsId %>"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','<%= settings.seo.googleAnalyticsId %>');</script>
+  <% } %>
+</head>
+<body class="font-bengali bg-gray-50 text-gray-800 text-lg leading-relaxed">
+
+<% if (typeof toastMsg !== 'undefined' && toastMsg) { %>
+<div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 bg-white rounded-xl shadow-2xl z-[9999] px-6 py-4 border-r-4 border-emerald-600 text-base font-medium animate-[slideDown_0.3s_ease]"><%= toastMsg %></div>
+<% } %>
+
+<%
+const isActive = (pages) => pages && pages.includes(currentPage);
+
+const navItems = [
+  {
+    id: 'home',
+    link: '/',
+    label: 'হোম',
+    icon: 'fa-house',
+    activePages: ['home']
+  },
+  {
+    id: 'about',
+    link: '/about',
+    label: 'আমাদের সম্পর্কে',
+    icon: 'fa-circle-info',
+    activePages: ['about', 'vision-mission'],
+    children: [
+      { link: '/vision-mission', label: 'ভিশন ও মিশন', icon: 'fa-eye' },
+      { link: '/speech/president', label: 'সভাপতির বাণী', icon: 'fa-quote-right' },
+      { link: '/speech/founder', label: 'প্রতিষ্ঠাতার বাণী', icon: 'fa-quote-right' },
+      { link: '/speech/secretary', label: 'সাধারণ সম্পাদকের বাণী', icon: 'fa-quote-right' }
+    ]
+  },
+  {
+    id: 'members',
+    link: '/members',
+    label: 'সদস্য',
+    icon: 'fa-users',
+    activePages: ['members', 'সদস্য'],
+    children: [
+      { link: '/members#executive', label: 'কার্যনির্বাহী কমিটি', icon: 'fa-user-tie' },
+      { link: '/members#founder', label: 'প্রতিষ্ঠাতা পরিষদ', icon: 'fa-handshake' },
+      { link: '/members#advisor', label: 'উপদেষ্টা পরিষদ', icon: 'fa-user-graduate' },
+      { link: '/members#donor', label: 'দাতা সদস্য তালিকা', icon: 'fa-hand-holding-heart' },
+      { link: '/members#lifetime', label: 'আজীবন সদস্য তালিকা', icon: 'fa-award' },
+      { link: '/members#founding', label: 'প্রতিষ্ঠাকালীন সদস্য তালিকা', icon: 'fa-certificate' }
+    ]
+  },
+  {
+    id: 'volunteers',
+    link: '/volunteers',
+    label: 'ভলেন্টিয়া',
+    icon: 'fa-hand-holding-heart',
+    activePages: ['volunteers', 'volunteer-detail', 'volunteer-register', 'member-register'],
+    children: [
+      { link: '/volunteers', label: 'ভলেন্টিয়া তালিকা', icon: 'fa-list' },
+      { link: '/volunteer/register', label: 'নতুন স্বেচ্ছাসেবক নিবন্ধন', icon: 'fa-user-plus' },
+
+    ]
+  },
+  {
+    id: 'projects',
+    link: '/projects',
+    label: 'প্রকল্প সমূহ',
+    icon: 'fa-list-check',
+    activePages: ['projects']
+  },
+  {
+    id: 'others',
+    link: null,
+    label: 'অন্যান্য',
+    icon: 'fa-ellipsis-h',
+    activePages: ['notices', 'news', 'events', 'publications', 'blog', 'faq', 'terms', 'privacy', 'চিঠি/প্রজ্ঞাপন', 'নিউজ', 'প্রকাশনা'],
+    children: [
+      { link: '/notices', label: 'চিঠি/প্রজ্ঞাপন', icon: 'fa-envelope-open-text' },
+      { link: '/news', label: 'নিউজ', icon: 'fa-newspaper' },
+      { link: '/events', label: 'ইভেন্ট', icon: 'fa-calendar-days' },
+      { link: '/publications', label: 'প্রকাশনা', icon: 'fa-book-open' },
+      { link: '/faq', label: 'FAQ / জিজ্ঞাসা', icon: 'fa-question-circle' },
+      { link: '/terms', label: 'শর্তাবলী', icon: 'fa-file-contract' },
+      { link: '/privacy', label: 'গোপনীয়তা নীতি', icon: 'fa-shield-halved' }
+    ]
+  },
+  {
+    id: 'gallery',
+    link: null,
+    label: 'গ্যালারি',
+    icon: 'fa-images',
+    activePages: ['gallery', 'videos', 'ভিডিও গ্যালারি'],
+    children: [
+      { link: '/gallery', label: 'ফটো গ্যালারি', icon: 'fa-image' },
+      { link: '/videos', label: 'ভিডিও গ্যালারি', icon: 'fa-video' }
+    ]
+  },
+  {
+    id: 'programs',
+    link: null,
+    label: 'কর্মসূচি',
+    icon: 'fa-calendar-check',
+    activePages: ['blood-donor', 'donor-registrations', 'donor-register', 'oxygen-service', 'nebulizer-service', 'রক্তদান', 'অক্সিজেন', 'নেবুলাইজার', 'ডোনার নিবন্ধন'],
+    children: [
+      { link: '/blood-donor', label: 'রক্তদান কর্মসূচি', icon: 'fa-droplet' },
+      { link: '/donor/register', label: 'ডোনার নিবন্ধন', icon: 'fa-user-plus' },
+      { link: '/blood-donor', label: 'ডোনার তালিকা', icon: 'fa-list' },
+      { link: '/oxygen-service', label: 'অক্সিজেন সিলিন্ডার', icon: 'fa-lungs' },
+      { link: '/nebulizer-service', label: 'নেবুলাইজার চাহিদা', icon: 'fa-wind' }
+    ]
+  },
+  {
+    id: 'contact',
+    link: '/contact',
+    label: 'যোগাযোগ',
+    icon: 'fa-phone',
+    activePages: ['contact']
+  }
+];
+%>
+
+<!-- Navbar -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur shadow-sm border-b border-gray-100">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16 lg:h-20">
+      <!-- Logo -->
+      <a href="/" class="flex items-center gap-2 no-underline shrink-0">
+        <% if (settings.logo) { %>
+        <img src="<%= settings.logo %>" alt="<%= settings.orgName %>" class="h-9 lg:h-10 w-auto">
+        <% } else { %>
+        <i class="fas fa-hands-helping text-emerald-600 text-2xl lg:text-3xl"></i>
+        <% } %>
+        <span class="text-xl lg:text-2xl font-bold text-emerald-700"><%= settings.orgName %></span>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden lg:flex items-center gap-1">
+        <% navItems.forEach(item => { %>
+          <% if (item.children) { %>
+          <div class="relative group">
+            <a href="<%= item.link || '#' %>"
+               class="nav-link relative px-3 py-2 text-gray-600 hover:text-emerald-600 text-[15px] no-underline transition-colors whitespace-nowrap flex items-center gap-1.5 <%= isActive(item.activePages) ? 'active text-emerald-600 font-semibold' : '' %>">
+              <i class="fas <%= item.icon %> ml-1.5"></i><%= item.label %>
+              <i class="fas fa-chevron-down text-[10px] transition-transform duration-200 group-hover:rotate-180"></i>
+            </a>
+            <div class="absolute top-full right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl ring-1 ring-black/5 opacity-0 invisible group-hover:opacity-100 group-hover:visible translate-y-2 group-hover:translate-y-0 transition-all duration-200 z-50 p-3">
+              <% item.children.forEach(child => { %>
+              <a href="<%= child.link %>" class="flex items-center gap-3 py-2.5 px-4 hover:bg-emerald-50 hover:text-emerald-700 rounded-xl text-sm text-gray-600 no-underline transition-colors">
+                <i class="fas <%= child.icon %> w-4 text-center text-emerald-500 text-xs"></i>
+                <%= child.label %>
+              </a>
+              <% }) %>
+            </div>
+          </div>
+          <% } else { %>
+          <a href="<%= item.link %>"
+             class="nav-link relative px-3 py-2 text-gray-600 hover:text-emerald-600 text-[15px] no-underline transition-colors whitespace-nowrap <%= isActive(item.activePages) ? 'active text-emerald-600 font-semibold' : '' %>">
+            <i class="fas <%= item.icon %> ml-1.5"></i><%= item.label %>
+          </a>
+          <% } %>
+        <% }) %>
+      </nav>
+
+      <!-- Mobile Toggle -->
+      <button id="mobileMenuBtn" class="lg:hidden text-gray-700 text-2xl p-2" aria-label="মেনু">
+        <i class="fas fa-bars" id="menuIcon"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Menu -->
+  <div id="mobileMenu" class="hidden lg:hidden bg-white border-t border-gray-100 shadow-lg">
+    <div class="px-4 py-3 space-y-1 max-h-[80vh] overflow-y-auto">
+      <% navItems.forEach(item => { %>
+        <% if (item.children) { %>
+        <div class="mobile-accordion">
+          <button type="button" class="mobile-accordion-trigger flex items-center justify-between w-full px-4 py-3 rounded-xl text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 no-underline transition-colors text-[15px] min-h-[44px] <%= isActive(item.activePages) ? 'bg-emerald-50 text-emerald-700 font-semibold' : '' %>">
+            <span class="flex items-center gap-3">
+              <i class="fas <%= item.icon %> w-5 text-center text-emerald-600"></i>
+              <%= item.label %>
+            </span>
+            <i class="mobile-accordion-icon fas fa-plus text-emerald-500 text-xs transition-transform duration-200"></i>
+          </button>
+          <div class="mobile-accordion-content overflow-hidden max-h-0 transition-all duration-300 ease-in-out">
+            <div class="py-1 pr-4 space-y-1">
+              <% item.children.forEach(child => { %>
+              <a href="<%= child.link %>" class="flex items-center gap-3 px-4 py-2.5 mr-6 rounded-xl text-gray-600 hover:bg-emerald-50 hover:text-emerald-700 no-underline transition-colors text-sm min-h-[44px]">
+                <i class="fas <%= child.icon %> w-4 text-center text-emerald-500 text-xs"></i>
+                <%= child.label %>
+              </a>
+              <% }) %>
+            </div>
+          </div>
+        </div>
+        <% } else { %>
+        <a href="<%= item.link %>" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 no-underline transition-colors text-[15px] min-h-[44px] <%= isActive(item.activePages) ? 'bg-emerald-50 text-emerald-700 font-semibold' : '' %>">
+          <i class="fas <%= item.icon %> w-5 text-center text-emerald-600"></i>
+          <%= item.label %>
+        </a>
+        <% } %>
+      <% }) %>
+    </div>
+  </div>
+</header>
+
+<script>
+(function() {
+  const menuBtn = document.getElementById('mobileMenuBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  const menuIcon = document.getElementById('menuIcon');
+
+  if (menuBtn && mobileMenu) {
+    menuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+      if (menuIcon) {
+        menuIcon.className = mobileMenu.classList.contains('hidden') ? 'fas fa-bars' : 'fas fa-xmark';
+      }
+    });
+  }
+
+  document.querySelectorAll('.mobile-accordion-trigger').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const content = btn.nextElementSibling;
+      const icon = btn.querySelector('.mobile-accordion-icon');
+      const isOpen = content.style.maxHeight && content.style.maxHeight !== '0px';
+
+      if (isOpen) {
+        content.style.maxHeight = '0px';
+        if (icon) icon.className = 'mobile-accordion-icon fas fa-plus text-emerald-500 text-xs transition-transform duration-200';
+      } else {
+        content.style.maxHeight = content.scrollHeight + 'px';
+        if (icon) icon.className = 'mobile-accordion-icon fas fa-minus text-emerald-500 text-xs transition-transform duration-200';
+      }
+    });
+
+    if (btn.classList.contains('bg-emerald-50')) {
+      const content = btn.nextElementSibling;
+      const icon = btn.querySelector('.mobile-accordion-icon');
+      content.style.maxHeight = content.scrollHeight + 'px';
+      if (icon) icon.className = 'mobile-accordion-icon fas fa-minus text-emerald-500 text-xs transition-transform duration-200';
+    }
+  });
+})();
+</script>

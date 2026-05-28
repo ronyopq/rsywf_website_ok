@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>সদস্য ব্যবস্থাপনা</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/css/tailwind.css">
+  <link rel="stylesheet" href="/css/custom.css?v=7">
+  <link rel="stylesheet" href="/css/admin-modern.css?v=1">
+</head>
+<body class="font-bengali bg-gray-50 admin-body">
+<div class="admin-toast" id="adminToast"><%= toastMsg || '' %></div>
+
+<%- include('../partials/admin-topbar', { pageTitle: 'সদস্য ব্যবস্থাপনা', sessionUser: user }) %>
+
+<div class="admin-layout">
+  <%- include('../partials/admin-sidebar', { currentPage: 'members' }) %>
+
+  <main class="admin-content">
+    <div class="admin-page-header flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+      <h1 class="text-xl lg:text-2xl font-bold text-gray-800"><i class="fas fa-users ml-3 text-emerald-600"></i>সদস্য ব্যবস্থাপনা</h1>
+      <div class="flex gap-2">
+        <a href="/admin/export/members" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-5 py-2.5 rounded-xl text-sm font-medium transition-colors border border-gray-200"><i class="fas fa-file-excel ml-2 text-green-600"></i>এক্সপোর্ট</a>
+        <button class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-colors" onclick="document.getElementById('memberFormNew').style.display='block'"><i class="fas fa-plus ml-2"></i>নতুন সদস্য</button>
+      </div>
+    </div>
+
+    <% if (editMember) { %>
+    <div class="admin-form-card bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6" id="memberForm">
+      <h2 class="text-lg font-bold text-emerald-700 mb-5"><i class="fas fa-pen ml-2"></i>সদস্য সম্পাদনা</h2>
+      <form action="/admin/members/<%= editMember.id %>" method="POST" enctype="multipart/form-data">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">নাম *</label><input type="text" name="name" value="<%= editMember.name %>" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">পদবী *</label><input type="text" name="role" value="<%= editMember.role %>" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5"><i class="fas fa-phone ml-1.5 text-emerald-600"></i>ফোন</label><input type="text" name="phone" value="<%= editMember.phone || '' %>" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5"><i class="fas fa-location-dot ml-1.5 text-emerald-600"></i>ঠিকানা</label><input type="text" name="address" value="<%= editMember.address || '' %>" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5"><i class="fas fa-graduation-cap ml-1.5 text-emerald-600"></i>শিক্ষাগত যোগ্যতা</label><input type="text" name="education" value="<%= editMember.education || '' %>" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5"><i class="fas fa-briefcase ml-1.5 text-emerald-600"></i>পেশা</label><input type="text" name="profession" value="<%= editMember.profession || '' %>" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div class="form-group">
+            <label class="block text-sm font-medium text-gray-700 mb-1.5"><i class="fas fa-tag ml-1.5 text-emerald-600"></i>সদস্যের ধরণ *</label>
+            <select name="category" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white">
+              <option value="executive" <%= editMember.category === 'executive' ? 'selected' : '' %>>কার্যনির্বাহী কমিটি</option>
+              <option value="founder" <%= editMember.category === 'founder' ? 'selected' : '' %>>প্রতিষ্ঠাতা পরিষদ</option>
+              <option value="advisor" <%= editMember.category === 'advisor' ? 'selected' : '' %>>উপদেষ্টা পরিষদ</option>
+              <option value="donor" <%= editMember.category === 'donor' ? 'selected' : '' %>>দাতা সদস্য</option>
+              <option value="lifetime" <%= editMember.category === 'lifetime' ? 'selected' : '' %>>আজীবন সদস্য</option>
+              <option value="founding" <%= editMember.category === 'founding' ? 'selected' : '' %>>প্রতিষ্ঠাকালীন সদস্য</option>
+            </select>
+          </div>
+          <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700 mb-1.5">জীবনী</label><textarea name="bio" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"><%= editMember.bio || '' %></textarea></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">ছবি</label><input type="file" name="image" accept="image/*" class="admin-file-input block w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-medium file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100"><% if (editMember.image) { %><img class="img-preview mt-2" src="<%= editMember.image %>"><% } %></div>
+        </div>
+        <div class="flex gap-3 mt-6">
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-colors"><i class="fas fa-save ml-2"></i>হালনাগাদ</button>
+          <a href="/admin/members" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-5 py-2.5 rounded-xl text-sm font-medium transition-colors"><i class="fas fa-times ml-2"></i>বাতিল</a>
+        </div>
+      </form>
+    </div>
+    <% } %>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6 hidden" id="memberFormNew">
+      <h2 class="text-lg font-bold text-emerald-700 mb-5"><i class="fas fa-plus ml-2"></i>নতুন সদস্য</h2>
+      <form action="/admin/members" method="POST" enctype="multipart/form-data">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">নাম *</label><input type="text" name="name" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">পদবী *</label><input type="text" name="role" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5"><i class="fas fa-phone ml-1.5 text-emerald-600"></i>ফোন</label><input type="text" name="phone" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5"><i class="fas fa-location-dot ml-1.5 text-emerald-600"></i>ঠিকানা</label><input type="text" name="address" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5"><i class="fas fa-graduation-cap ml-1.5 text-emerald-600"></i>শিক্ষাগত যোগ্যতা</label><input type="text" name="education" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5"><i class="fas fa-briefcase ml-1.5 text-emerald-600"></i>পেশা</label><input type="text" name="profession" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          <div class="form-group">
+            <label class="block text-sm font-medium text-gray-700 mb-1.5"><i class="fas fa-tag ml-1.5 text-emerald-600"></i>সদস্যের ধরণ *</label>
+            <select name="category" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white">
+              <option value="executive" selected>কার্যনির্বাহী কমিটি</option>
+              <option value="founder">প্রতিষ্ঠাতা পরিষদ</option>
+              <option value="advisor">উপদেষ্টা পরিষদ</option>
+              <option value="donor">দাতা সদস্য</option>
+              <option value="lifetime">আজীবন সদস্য</option>
+              <option value="founding">প্রতিষ্ঠাকালীন সদস্য</option>
+            </select>
+          </div>
+          <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700 mb-1.5">জীবনী</label><textarea name="bio" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></textarea></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1.5">ছবি</label><input type="file" name="image" accept="image/*" class="admin-file-input block w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-medium file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100"><img class="img-preview mt-2 hidden" id="imgPreview"></div>
+        </div>
+        <div class="flex gap-3 mt-6">
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-colors"><i class="fas fa-save ml-2"></i>সংরক্ষণ</button>
+          <button type="button" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-5 py-2.5 rounded-xl text-sm font-medium transition-colors" onclick="this.closest('.bg-white.rounded-2xl').classList.add('hidden')"><i class="fas fa-times ml-2"></i>বাতিল</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
+      <div class="relative">
+        <i class="fas fa-search absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+        <input type="text" class="table-search pr-10 pl-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none w-full sm:w-64 bg-white" placeholder="🔍 খুঁজুন...">
+      </div>
+      <span class="text-xs text-gray-400">মোট: <%= members.length %> জন</span>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+      <table class="w-full">
+        <thead><tr><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">ছবি</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">নাম</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">পদবী</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">ফোন</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">ধরণ</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">কার্যক্রম</th></tr></thead>
+        <tbody>
+          <% if (members.length) { %>
+            <% members.forEach(m => { %>
+            <tr class="hover:bg-gray-50/50">
+              <td class="px-4 py-3 text-sm text-gray-700 border-b border-gray-50"><% if (m.image) { %><img src="<%= m.image %>" class="w-10 h-10 rounded-full object-cover"><% } else { %><span class="text-gray-400">-</span><% } %></td>
+              <td class="px-4 py-3 text-sm text-gray-700 border-b border-gray-50 font-medium"><%= m.name %></td>
+              <td class="px-4 py-3 text-sm text-gray-700 border-b border-gray-50"><%= m.role %></td>
+              <td class="px-4 py-3 text-sm text-gray-700 border-b border-gray-50" dir="ltr"><%= m.phone || '-' %></td>
+              <td class="px-4 py-3 text-sm text-gray-700 border-b border-gray-50">
+                <span class="px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700"><%= {executive:'কার্যনির্বাহী',founder:'প্রতিষ্ঠাতা',advisor:'উপদেষ্টা',donor:'দাতা',lifetime:'আজীবন',founding:'প্রতিষ্ঠাকালীন'}[m.category] || m.category %></span>
+              </td>
+              <td class="px-4 py-3 text-sm text-gray-700 border-b border-gray-50">
+                <div class="flex gap-2">
+                  <a href="/admin/members/edit/<%= m.id %>" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"><i class="fas fa-pen"></i></a>
+                  <form action="/admin/members/<%= m.id %>" method="POST" style="display:inline;">
+                    <input type="hidden" name="_method" value="DELETE">
+                    <button type="button" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition-colors" data-confirm="<%= m.name %>-কে মুছবেন?"><i class="fas fa-trash"></i></button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            <% }) %>
+          <% } else { %>
+            <tr><td colspan="6" class="px-4 py-12 text-center">
+              <div class="text-4xl text-gray-300 mb-3"><i class="fas fa-users"></i></div>
+              <p class="text-gray-400 text-sm">কোনো সদস্য নেই</p>
+            </td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <div class="text-5xl mb-3">⚠️</div>
+    <h3 class="text-lg font-bold text-gray-800 mb-2">নিশ্চিত করুন</h3>
+    <p class="text-gray-500 text-sm mb-6" id="confirmMsg">আপনি কি নিশ্চিত?</p>
+    <div class="flex gap-3 justify-center">
+      <button class="bg-red-500 hover:bg-red-600 text-white px-6 py-2.5 rounded-xl text-sm font-medium transition-colors" id="confirmYes">হ্যাঁ</button>
+      <button class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2.5 rounded-xl text-sm font-medium transition-colors" id="confirmNo">বাতিল</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/admin.js?v=7"></script>
+<script src="/js/admin-modern.js?v=1"></script>
+<script>
+
+
+
+const toast = document.getElementById('adminToast');
+if (toast && toast.textContent.trim()) { toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 4000); }
+</script>
+</body>
+</html>

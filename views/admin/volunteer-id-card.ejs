@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>আইডি কার্ড - <%= volunteer.name %></title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:'Hind Siliguri',sans-serif;
+    background:#e5e7eb;display:flex;flex-direction:column;align-items:center;
+    padding:40px 20px;
+  }
+  @page{size:A4;margin:8mm 10mm}
+  @media print{
+    body{background:#fff;padding:0}
+    .no-print{display:none!important}
+    .a4-page{box-shadow:none!important;margin:0!important;padding:0!important}
+    .card-row{margin-bottom:16px}
+    .info-section{margin-top:16px}
+  }
+  .no-print{
+    position:fixed;bottom:30px;left:50%;transform:translateX(-50%);
+    z-index:999;display:flex;gap:12px;
+  }
+  .no-print button,.no-print a{
+    padding:12px 28px;border:none;border-radius:12px;
+    font-size:15px;font-weight:600;cursor:pointer;
+    font-family:'Hind Siliguri',sans-serif;text-decoration:none;transition:all 0.2s;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .btn-primary{background:#059669;color:#fff}
+  .btn-primary:hover{background:#047857}
+  .btn-secondary{background:#e5e7eb;color:#374151}
+  .btn-secondary:hover{background:#d1d5db}
+
+  .a4-page{
+    width:210mm;min-height:297mm;
+    background:#fff;
+    padding:8mm 10mm;
+    box-shadow:0 4px 20px rgba(0,0,0,0.1);
+    position:relative;
+  }
+
+  .print-header{
+    text-align:center;margin-bottom:12px;
+  }
+  .print-header h2{
+    font-size:15px;font-weight:800;color:#065f46;
+    letter-spacing:1px;
+  }
+  .print-header p{
+    font-size:10px;color:#6b7280;
+  }
+
+  .card-row{
+    display:flex;gap:16px;justify-content:center;
+    margin-bottom:16px;
+  }
+
+  /* === ID CARD === */
+  .id-card{
+    width:85.6mm;height:54mm;
+    border-radius:5px;
+    overflow:hidden;
+    position:relative;
+    flex-shrink:0;
+    box-shadow:0 3px 10px rgba(0,0,0,0.15);
+  }
+
+  /* --- FRONT --- */
+  .id-card-front{
+    background:linear-gradient(160deg,#064e3b 0%,#065f46 30%,#059669 70%,#047857 100%);
+    color:#fff;
+    display:flex;flex-direction:column;
+  }
+  .id-card-front .top-strip{
+    background:rgba(255,255,255,0.08);
+    padding:2.5px 0;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .id-card-front .top-strip .mini-logo{
+    width:14px;height:14px;border-radius:50%;overflow:hidden;flex-shrink:0;
+    background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;
+  }
+  .id-card-front .top-strip .mini-logo img{width:100%;height:100%;object-fit:cover}
+  .id-card-front .top-strip span{
+    font-size:7px;font-weight:700;letter-spacing:0.8px;
+    text-transform:uppercase;opacity:0.95;
+  }
+  .id-card-front .main-area{
+    flex:1;display:flex;padding:4px 7px;gap:5px;
+    align-items:center;
+  }
+  .id-card-front .photo{
+    width:30mm;height:36mm;
+    border:2px solid rgba(255,255,255,0.4);
+    border-radius:3px;
+    overflow:hidden;flex-shrink:0;
+    background:rgba(255,255,255,0.08);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .id-card-front .photo img{width:100%;height:100%;object-fit:cover}
+  .id-card-front .photo .no-photo{font-size:20px;color:rgba(255,255,255,0.35)}
+  .id-card-front .details{
+    flex:1;display:flex;flex-direction:column;
+    justify-content:center;
+  }
+  .id-card-front .details .name-bn{
+    font-size:10px;font-weight:800;
+    line-height:1.15;margin-bottom:1px;
+  }
+  .id-card-front .details .name-en{
+    font-size:5.5px;opacity:0.6;
+    text-transform:uppercase;letter-spacing:0.3px;margin-bottom:3px;
+  }
+  .id-card-front .details .field{
+    display:flex;align-items:center;gap:3px;
+    margin-bottom:1px;
+  }
+  .id-card-front .details .field .tag{
+    font-size:5px;opacity:0.55;text-transform:uppercase;letter-spacing:0.3px;
+    min-width:auto;
+  }
+  .id-card-front .details .field .val{
+    font-size:7px;font-weight:700;letter-spacing:0.3px;
+  }
+  .id-card-front .details .field .val.blood{
+    display:inline-block;background:rgba(255,255,255,0.15);
+    padding:0 5px;border-radius:3px;font-size:8px;
+  }
+  .id-card-front .bottom-strip{
+    background:rgba(0,0,0,0.15);
+    padding:2px 8px;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .id-card-front .bottom-strip span{
+    font-size:5.5px;opacity:0.65;
+  }
+  .id-card-front .bottom-strip .org-short{
+    font-size:7px;font-weight:700;opacity:0.85;
+  }
+  .id-card-front .watermark{
+    position:absolute;right:4px;bottom:18px;
+    font-size:26px;font-weight:900;opacity:0.04;
+    letter-spacing:2px;pointer-events:none;
+    color:#fff;transform:rotate(-20deg);
+  }
+
+  /* --- BACK --- */
+  .id-card-back{
+    background:linear-gradient(160deg,#ffffff,#f0fdf4);
+    border:1.5px solid #059669;
+    color:#1f2937;
+    display:flex;flex-direction:column;
+  }
+  .id-card-back .top-strip{
+    background:linear-gradient(90deg,#059669,#047857);
+    color:#fff;
+    padding:2.5px 8px;text-align:center;
+    font-size:7px;font-weight:700;letter-spacing:0.5px;
+  }
+  .id-card-back .main-area{
+    flex:1;display:flex;padding:4px 7px;gap:5px;
+    align-items:center;
+  }
+  .id-card-back .qr-box{
+    width:28mm;height:28mm;
+    border:1px solid #d1fae5;
+    border-radius:3px;
+    overflow:hidden;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    background:#fff;
+  }
+  .id-card-back .qr-box img{width:100%;height:100%;object-fit:contain}
+  .id-card-back .back-details{
+    flex:1;display:flex;flex-direction:column;
+    justify-content:center;gap:0.5px;
+  }
+  .id-card-back .back-details .org-full{
+    font-size:7.5px;font-weight:800;color:#065f46;
+    line-height:1.2;
+  }
+  .id-card-back .back-details .info-line{
+    font-size:5.5px;color:#4b5563;
+    line-height:1.3;
+  }
+  .id-card-back .back-details .info-line i{
+    width:10px;font-size:5px;color:#059669;
+  }
+  .id-card-back .back-details .info-line strong{
+    color:#1f2937;
+  }
+  .id-card-back .bottom-strip{
+    background:#f0fdf4;
+    padding:2px 8px;display:flex;justify-content:space-between;align-items:center;
+    border-top:1px solid #d1fae5;
+  }
+  .id-card-back .bottom-strip .signature-area{
+    display:flex;align-items:center;gap:3px;
+  }
+  .id-card-back .bottom-strip .signature-area .sig-line{
+    width:24px;height:8px;
+    border-bottom:1.5px solid #065f46;
+  }
+  .id-card-back .bottom-strip .signature-area .sig-label{
+    font-size:5px;color:#6b7280;
+  }
+  .id-card-back .bottom-strip .qr-label{
+    font-size:5px;color:#059669;font-weight:600;
+  }
+  .id-card-back .watermark{
+    position:absolute;left:4px;bottom:18px;
+    font-size:22px;font-weight:900;opacity:0.04;
+    letter-spacing:2px;pointer-events:none;
+    color:#065f46;transform:rotate(-20deg);
+  }
+
+  /* Info table */
+  .info-section{
+    border-top:2px dashed #d1d5db;
+    padding-top:16px;
+  }
+  .info-section h3{
+    font-size:13px;color:#065f46;margin-bottom:10px;
+    font-weight:700;display:flex;align-items:center;gap:6px;
+  }
+  .info-table{
+    width:100%;border-collapse:collapse;
+    font-size:11px;
+  }
+  .info-table td{
+    padding:4px 7px;border:1px solid #e5e7eb;
+    vertical-align:top;
+  }
+  .info-table .label{
+    font-weight:600;color:#374151;width:110px;
+    background:#f9fafb;font-size:10px;
+  }
+  .info-table .value{color:#1f2937;}
+</style>
+</head>
+<body>
+
+<div class="no-print">
+  <button class="btn-primary" onclick="window.print()"><i class="fas fa-print"></i> প্রিন্ট করুন</button>
+  <a href="/admin/volunteers/<%= volunteer.id %>/id-card/pdf" class="btn-primary"><i class="fas fa-file-pdf"></i> PDF ডাউনলোড</a>
+  <a href="/admin/volunteers/<%= volunteer.id %>" class="btn-secondary"><i class="fas fa-arrow-left"></i> ফিরে যান</a>
+</div>
+
+<div class="a4-page">
+  <div class="print-header">
+    <h2><%= (settings && settings.orgName) ? settings.orgName : 'RSYWF' %> — স্বেচ্ছাসেবক আইডি কার্ড</h2>
+    <p>Volunteer Identity Card | এই কার্ডটি RSYWF কর্তৃপক্ষ কর্তৃক ইস্যুকৃত</p>
+  </div>
+
+  <!-- Front & Back -->
+  <div class="card-row">
+    <!-- FRONT -->
+    <div class="id-card id-card-front">
+      <div class="watermark">RSYWF</div>
+      <div class="top-strip">
+        <div class="mini-logo">
+          <% if (settings && settings.logo) { %><img src="<%= settings.logo %>"><% } else { %><i class="fas fa-hands-helping" style="font-size:9px;color:rgba(255,255,255,0.6)"></i><% } %>
+        </div>
+        <span><%= (settings && (settings.orgFullName || settings.orgName)) ? settings.orgFullName.toUpperCase() : 'RSYWF' %></span>
+      </div>
+      <div class="main-area">
+        <div class="photo">
+          <% if (volunteer.photo) { %><img src="<%= volunteer.photo %>"><% } else if (volunteer.image) { %><img src="<%= volunteer.image %>"><% } else { %><span class="no-photo"><i class="fas fa-user"></i></span><% } %>
+        </div>
+        <div class="details">
+          <div class="name-bn"><%= volunteer.name %></div>
+          <div class="name-en"><%= volunteer.name_en ? volunteer.name_en : volunteer.name.toUpperCase() %></div>
+          <div class="field"><span class="tag">আইডি</span><span class="val"><%= volunteer.volunteer_id || volunteer.application_id || '#'+volunteer.id %></span></div>
+          <% if (volunteer.blood_group) { %><div class="field"><span class="tag">রক্ত</span><span class="val blood"><%= volunteer.blood_group %></span></div><% } %>
+          <div class="field"><span class="tag">ইস্যু</span><span class="val"><%= volunteer.approval_date || new Date(volunteer.createdAt).toLocaleDateString('bn-BD') %></span></div>
+          <div class="field"><span class="tag">মোবাইল</span><span class="val" dir="ltr"><%= volunteer.mobile || volunteer.phone || '' %></span></div>
+        </div>
+      </div>
+      <div class="bottom-strip">
+        <span class="org-short"><%= (settings && settings.orgName) ? settings.orgName.toUpperCase() : 'RSYWF' %></span>
+        <span>সদস্য নং: <%= volunteer.volunteer_id || volunteer.application_id || '#'+volunteer.id %></span>
+      </div>
+    </div>
+
+    <!-- BACK -->
+    <div class="id-card id-card-back">
+      <div class="watermark">RSYWF</div>
+      <div class="top-strip">ভেরিফিকেশন ও প্রতিষ্ঠানের তথ্য</div>
+      <div class="main-area">
+        <div class="qr-box">
+          <% if (qrDataUrl) { %><img src="<%= qrDataUrl %>" alt="QR"><% } else { %><i class="fas fa-qrcode" style="font-size:38px;color:#d1d5db"></i><% } %>
+        </div>
+        <div class="back-details">
+          <div class="org-full"><%= (settings && (settings.orgFullName || settings.orgName)) || 'RSYWF' %></div>
+          <div class="info-line"><i class="fas fa-location-dot"></i> <%= (settings && settings.address) || 'বাংলাদেশ' %></div>
+          <div class="info-line"><i class="fas fa-phone"></i> <strong dir="ltr"><%= (settings && settings.phone) || '' %></strong></div>
+          <div class="info-line"><i class="fas fa-envelope"></i> <%= (settings && settings.email) || '' %></div>
+          <div class="info-line"><i class="fas fa-globe"></i> <%= (settings && settings.website) || 'www.rsywf.org' %></div>
+          <div class="info-line"><i class="fas fa-id-card"></i> আইডি: <strong><%= volunteer.volunteer_id || 'N/A' %></strong></div>
+        </div>
+      </div>
+      <div class="bottom-strip">
+        <div class="signature-area">
+          <div class="sig-line"></div>
+          <span class="sig-label">সভাপতি</span>
+        </div>
+        <span class="qr-label"><i class="fas fa-shield-alt"></i> QR Scan for Verify</span>
+        <div class="signature-area">
+          <div class="sig-line"></div>
+          <span class="sig-label">সম্পাদক</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail Table -->
+  <div class="info-section">
+    <h3><i class="fas fa-id-card" style="color:#059669"></i> স্বেচ্ছাসেবক বিস্তারিত তথ্য</h3>
+    <table class="info-table">
+      <tr>
+        <td class="label">নাম</td><td class="value"><%= volunteer.name %></td>
+        <td class="label">ভলেন্টিয়া আইডি</td><td class="value"><%= volunteer.volunteer_id || volunteer.application_id || '#'+volunteer.id %></td>
+      </tr>
+      <tr>
+        <td class="label">পিতার নাম</td><td class="value"><%= volunteer.father_name || '-' %></td>
+        <td class="label">মাতার নাম</td><td class="value"><%= volunteer.mother_name || '-' %></td>
+      </tr>
+      <tr>
+        <td class="label">জন্ম তারিখ</td><td class="value"><%= volunteer.date_of_birth || '-' %></td>
+        <td class="label">লিঙ্গ</td><td class="value"><%= {male:'পুরুষ',female:'নারী',other:'অন্যান্য'}[volunteer.gender] || volunteer.gender || '-' %></td>
+      </tr>
+      <tr>
+        <td class="label">রক্তের গ্রুপ</td><td class="value"><%= volunteer.blood_group || '-' %></td>
+        <td class="label">মোবাইল নং</td><td class="value" dir="ltr"><%= volunteer.mobile || volunteer.phone || '-' %></td>
+      </tr>
+      <tr>
+        <td class="label">ইমেইল</td><td class="value"><%= volunteer.email || '-' %></td>
+        <td class="label">শিক্ষাগত যোগ্যতা</td><td class="value"><%= volunteer.education || '-' %></td>
+      </tr>
+      <tr>
+        <td class="label">পেশা</td><td class="value"><%= volunteer.occupation || volunteer.profession || '-' %></td>
+        <td class="label">দক্ষতা</td><td class="value"><%= volunteer.skills || '-' %></td>
+      </tr>
+      <tr>
+        <td class="label">বর্তমান ঠিকানা</td><td class="value" colspan="3"><%= volunteer.present_address || volunteer.address || '-' %></td>
+      </tr>
+      <tr>
+        <td class="label">স্থায়ী ঠিকানা</td><td class="value" colspan="3"><%= volunteer.permanent_address || '-' %></td>
+      </tr>
+      <tr>
+        <td class="label">ইস্যুর তারিখ</td><td class="value"><%= volunteer.approval_date || new Date(volunteer.createdAt).toLocaleDateString('bn-BD') %></td>
+        <td class="label">যোগদানের তারিখ</td><td class="value"><%= volunteer.joining_date || volunteer.approval_date || '-' %></td>
+      </tr>
+      <tr>
+        <td class="label">অনুমোদনকারী</td><td class="value"><%= volunteer.approved_by || '-' %></td>
+        <td class="label">স্ট্যাটাস</td>
+        <td class="value"><%= volunteer.status === 'approved' ? '✅ অনুমোদিত' : volunteer.status === 'rejected' ? '❌ বাতিল' : '⏳ বিচারাধীন' %></td>
+      </tr>
+    </table>
+    <div style="margin-top:10px;padding:8px 12px;background:#f0fdf4;border-radius:6px;font-size:10px;color:#065f46;text-align:center;border:1px solid #d1fae5">
+      <i class="fas fa-shield-alt"></i> এই কার্ডটি <strong><%= (settings && settings.orgName) || 'RSYWF' %></strong> কর্তৃপক্ষ কর্তৃক ইস্যুকৃত। QR কোড স্ক্যান করে সত্যতা যাচাই করুন।
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

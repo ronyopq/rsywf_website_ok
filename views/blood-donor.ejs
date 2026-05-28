@@ -1,0 +1,196 @@
+<%- include('partials/header', { currentPage: 'রক্তদান' }) %>
+
+<section class="relative overflow-hidden bg-gradient-to-br from-red-700 via-red-600 to-rose-700 py-14 lg:py-20">
+  <div class="absolute inset-0 opacity-10"><div class="absolute top-10 left-10 text-7xl">🩸</div><div class="absolute bottom-10 right-10 text-6xl">❤️</div><div class="absolute top-1/2 left-1/3 text-5xl">🩸</div></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
+    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-3"><i class="fas fa-droplet ml-3"></i>রক্তদান কর্মসূচি</h1>
+    <p class="text-red-100 text-lg max-w-2xl mx-auto">এক ফোঁটা রক্ত বাঁচাতে পারে একটি জীবন</p>
+  </div>
+</section>
+
+<% if (typeof toastMsg !== 'undefined' && toastMsg) { %>
+<div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-white rounded-xl shadow-2xl z-[9999] px-6 py-4 border-r-4 border-emerald-600 text-base font-medium animate-[slideDown_0.3s_ease] flex items-center gap-3">
+  <i class="fas fa-check-circle text-emerald-600 text-xl"></i><%= toastMsg %>
+</div>
+<% } %>
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+  <div id="donors" class="scroll-mt-24">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center">
+          <i class="fas fa-users text-red-600"></i>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-gray-800">ডোনার তালিকা</h2>
+      </div>
+      <form method="GET" action="/blood-donor#donors" class="flex items-center gap-2">
+        <select name="bg" class="px-4 py-2.5 rounded-xl border border-gray-200 text-sm bg-gray-50 focus:border-red-500 focus:ring-2 focus:ring-red-200 outline-none" onchange="this.form.submit()">
+          <option value="">সকল গ্রুপ</option>
+          <% ['A+','A-','B+','B-','O+','O-','AB+','AB-'].forEach(g => { %>
+            <option value="<%= g %>" <%= currentBg === g ? 'selected' : '' %>><%= g %></option>
+          <% }) %>
+        </select>
+        <noscript><button type="submit" class="px-3 py-2 bg-red-600 text-white rounded-xl text-sm">ফিল্টার</button></noscript>
+      </form>
+    </div>
+
+    <% if (donors && donors.length > 0) { %>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <% donors.slice((page-1)*perPage, page*perPage).forEach(d => {
+          let bgGrad, badgeColor;
+          const bg = d.bloodGroup;
+          if (bg && bg.includes('A')) { bgGrad = 'from-green-500 to-emerald-600'; badgeColor = 'bg-green-100 text-green-700'; }
+          else if (bg && bg.includes('B')) { bgGrad = 'from-blue-500 to-indigo-600'; badgeColor = 'bg-blue-100 text-blue-700'; }
+          else if (bg && bg.includes('O')) { bgGrad = 'from-red-500 to-rose-600'; badgeColor = 'bg-red-100 text-red-700'; }
+          else if (bg && bg.includes('AB')) { bgGrad = 'from-purple-500 to-violet-600'; badgeColor = 'bg-purple-100 text-purple-700'; }
+          else { bgGrad = 'from-gray-500 to-gray-600'; badgeColor = 'bg-gray-100 text-gray-700'; }
+        %>
+          <div class="bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 border border-gray-100 overflow-hidden group cursor-pointer hover:-translate-y-1" onclick="openDonorModal('<%= d.id %>')">
+            <div class="relative h-40 bg-gradient-to-br <%= bgGrad %> flex items-center justify-center overflow-hidden">
+              <% if (d.photo || d.image) { %>
+                <img src="<%= d.photo || d.image %>" alt="<%= d.name %>" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+              <% } else { %>
+                <div class="w-20 h-20 rounded-full bg-white/20 backdrop-blur flex items-center justify-center">
+                  <span class="text-4xl font-bold text-white"><%= (d.name || '?').charAt(0) %></span>
+                </div>
+              <% } %>
+              <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+              <div class="absolute bottom-3 left-3 right-3">
+                <span class="inline-block px-3 py-1 bg-white/90 backdrop-blur rounded-full text-xs font-bold <%= badgeColor.split(' ')[1] %> <%= badgeColor.split(' ')[2] %>"><%= d.bloodGroup %></span>
+              </div>
+            </div>
+            <div class="p-4">
+              <h3 class="font-bold text-gray-800 mb-1 truncate"><%= d.name %></h3>
+              <p class="text-xs text-gray-400 flex items-center gap-1"><i class="fas fa-location-dot"></i> <%= d.address ? d.address.slice(0, 25) : '—' %></p>
+              <% if (d.donor_id) { %><p class="text-xs text-emerald-600 font-mono mt-0.5"><%= d.donor_id %></p><% } %>
+              <div class="mt-3 flex items-center justify-between">
+                <span class="text-xs text-gray-400"><i class="far fa-calendar-alt ml-1"></i><%= d.last_donate_date || d.lastDonate || 'দান করেননি' %></span>
+                <span class="text-xs text-red-500 font-medium flex items-center gap-1"><i class="fas fa-phone"></i> বিস্তারিত</span>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+
+      <% if (totalPages > 1) { %>
+      <div class="flex items-center justify-center gap-2 mt-10">
+        <% if (page > 1) { %>
+        <a href="/blood-donor?page=<%= page - 1 %><%= currentBg ? '&bg=' + currentBg : '' %>#donors" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium bg-white border border-gray-200 text-gray-600 hover:bg-red-50 hover:border-red-200 hover:text-red-700 transition-all no-underline">
+          <i class="fas fa-chevron-right text-xs"></i> পূর্ববর্তী
+        </a>
+        <% } %>
+        <% for (let p = 1; p <= totalPages; p++) { %>
+        <a href="/blood-donor?page=<%= p %><%= currentBg ? '&bg=' + currentBg : '' %>#donors" class="w-10 h-10 rounded-xl text-sm font-medium flex items-center justify-center transition-all no-underline <%= p === page ? 'bg-red-600 text-white shadow-md shadow-red-200 scale-105' : 'bg-white border border-gray-200 text-gray-600 hover:bg-red-50 hover:border-red-200' %>"><%= p %></a>
+        <% } %>
+        <% if (page < totalPages) { %>
+        <a href="/blood-donor?page=<%= page + 1 %><%= currentBg ? '&bg=' + currentBg : '' %>#donors" class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium bg-white border border-gray-200 text-gray-600 hover:bg-red-50 hover:border-red-200 hover:text-red-700 transition-all no-underline">
+          পরবর্তী <i class="fas fa-chevron-left text-xs"></i>
+        </a>
+        <% } %>
+      </div>
+      <% } %>
+    <% } else { %>
+      <div class="text-center py-16 bg-white rounded-2xl shadow-md border border-gray-100">
+        <div class="w-20 h-20 mx-auto bg-gray-100 rounded-full flex items-center justify-center mb-4">
+          <i class="fas fa-droplet text-gray-400 text-3xl"></i>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-400 mb-2">
+          <%= currentBg ? `"${currentBg}" গ্রুপের কোনো ডোনার নেই` : 'কোনো ডোনার নেই' %>
+        </h3>
+        <p class="text-gray-400">এখনো কোনো ডোনার নিবন্ধিত হননি</p>
+        <a href="/donor/register" class="inline-flex items-center gap-2 mt-6 px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl no-underline transition-colors">
+          <i class="fas fa-user-plus"></i> নিবন্ধন করুন
+        </a>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<!-- Donor Modal -->
+<div id="donorModal" class="fixed inset-0 z-[10000] hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4" onclick="closeDonorModal(event)">
+  <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto transform scale-95 transition-all duration-300" id="donorModalContent" onclick="event.stopPropagation()">
+    <div class="relative h-56 bg-gradient-to-br from-red-500 via-rose-500 to-pink-500 flex items-center justify-center overflow-hidden rounded-t-3xl" id="donorModalPhoto">
+      <div class="absolute inset-0 bg-black/20"></div>
+      <img id="donorModalImg" class="w-full h-full object-cover hidden" src="">
+      <div id="donorModalInitial" class="w-28 h-28 rounded-full bg-white/20 backdrop-blur flex items-center justify-center hidden">
+        <span class="text-6xl font-bold text-white" id="donorModalInitialText"></span>
+      </div>
+    </div>
+    <button onclick="closeDonorModal()" class="absolute top-4 left-4 w-10 h-10 bg-white/20 backdrop-blur rounded-full flex items-center justify-center text-white hover:bg-white/30 transition-colors"><i class="fas fa-times"></i></button>
+    <div class="p-6 -mt-12 relative">
+      <div class="flex items-end justify-between mb-5">
+        <h3 class="text-2xl font-bold text-gray-800" id="donorModalName"></h3>
+        <span class="text-4xl font-black px-5 py-2 rounded-2xl shadow-lg" id="donorModalBlood"></span>
+      </div>
+      <div class="space-y-4">
+        <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
+          <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center shrink-0"><i class="fas fa-phone text-blue-600"></i></div>
+          <div><p class="text-xs text-gray-400">ফোন</p><p class="font-semibold text-gray-700 dir-ltr text-left" id="donorModalPhone"></p></div>
+        </div>
+        <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center shrink-0"><i class="fas fa-envelope text-emerald-600"></i></div>
+          <div><p class="text-xs text-gray-400">ইমেইল</p><p class="font-semibold text-gray-700" id="donorModalEmail"></p></div>
+        </div>
+        <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
+          <div class="w-10 h-10 rounded-xl bg-orange-100 flex items-center justify-center shrink-0"><i class="fas fa-location-dot text-orange-600"></i></div>
+          <div><p class="text-xs text-gray-400">ঠিকানা</p><p class="font-semibold text-gray-700" id="donorModalAddress"></p></div>
+        </div>
+        <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
+          <div class="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center shrink-0"><i class="fas fa-calendar-alt text-purple-600"></i></div>
+          <div><p class="text-xs text-gray-400">সর্বশেষ রক্তদান</p><p class="font-semibold text-gray-700" id="donorModalLastDonate"></p></div>
+        </div>
+        <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl" id="donorModalIdRow" style="display:none;">
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center shrink-0"><i class="fas fa-id-card text-emerald-600"></i></div>
+          <div><p class="text-xs text-gray-400">ডোনার আইডি</p><p class="font-semibold text-gray-700" id="donorModalId"></p></div>
+        </div>
+      </div>
+      <button onclick="closeDonorModal()" class="w-full mt-6 px-5 py-3 bg-red-50 hover:bg-red-100 text-red-600 font-semibold rounded-xl transition-colors"><i class="fas fa-times ml-2"></i>বন্ধ করুন</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const donorsData = <%- JSON.stringify(donors) %>;
+function openDonorModal(id) {
+  const d = donorsData.find(x => x.id == id); if (!d) return;
+  const modal = document.getElementById('donorModal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  setTimeout(() => { document.getElementById('donorModalContent').classList.remove('scale-95'); document.getElementById('donorModalContent').classList.add('scale-100'); }, 10);
+  document.body.style.overflow = 'hidden';
+  document.getElementById('donorModalName').textContent = d.name || '—';
+  let bgGrad, bgColor;
+  const bg = d.bloodGroup;
+  if (bg && bg.includes('A')) { bgGrad = 'from-green-500 to-emerald-600'; bgColor = '#059669'; }
+  else if (bg && bg.includes('B')) { bgGrad = 'from-blue-500 to-indigo-600'; bgColor = '#2563eb'; }
+  else if (bg && bg.includes('O')) { bgGrad = 'from-red-500 to-rose-600'; bgColor = '#dc2626'; }
+  else if (bg && bg.includes('AB')) { bgGrad = 'from-purple-500 to-violet-600'; bgColor = '#7c3aed'; }
+  else { bgGrad = 'from-gray-500 to-gray-600'; bgColor = '#374151'; }
+  const photo = document.getElementById('donorModalPhoto');
+  photo.className = 'relative h-56 bg-gradient-to-br ' + bgGrad + ' flex items-center justify-center overflow-hidden rounded-t-3xl';
+  const img = document.getElementById('donorModalImg');
+  const initDiv = document.getElementById('donorModalInitial');
+  if (d.photo || d.image) { img.src = d.photo || d.image; img.classList.remove('hidden'); initDiv.classList.add('hidden'); }
+  else { img.classList.add('hidden'); initDiv.classList.remove('hidden'); document.getElementById('donorModalInitialText').textContent = d.name.charAt(0); }
+  document.getElementById('donorModalBlood').textContent = d.bloodGroup || '—';
+  document.getElementById('donorModalBlood').className = 'text-4xl font-black px-5 py-2 rounded-2xl shadow-lg bg-white/90 backdrop-blur';
+  document.getElementById('donorModalBlood').style.color = bgColor;
+  document.getElementById('donorModalPhone').textContent = d.phone || '—';
+  document.getElementById('donorModalEmail').textContent = d.email || '—';
+  document.getElementById('donorModalAddress').textContent = d.address || '—';
+  document.getElementById('donorModalLastDonate').textContent = d.last_donate_date || d.lastDonate || 'কখনো দান করেননি';
+  const idRow = document.getElementById('donorModalIdRow');
+  const idEl = document.getElementById('donorModalId');
+  if (d.donor_id) { idRow.style.display = ''; idEl.textContent = d.donor_id; } else { idRow.style.display = 'none'; }
+}
+function closeDonorModal(e) {
+  if (e && e.target !== e.currentTarget) return;
+  const modal = document.getElementById('donorModal');
+  document.getElementById('donorModalContent').classList.remove('scale-100');
+  document.getElementById('donorModalContent').classList.add('scale-95');
+  setTimeout(() => { modal.classList.add('hidden'); modal.classList.remove('flex'); document.body.style.overflow = ''; }, 200);
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDonorModal(); });
+</script>
+
+<%- include('partials/footer') %>

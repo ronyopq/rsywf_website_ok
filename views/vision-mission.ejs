@@ -1,0 +1,217 @@
+<%- include('partials/header', { currentPage: 'vision-mission' }) %>
+
+<!-- Banner -->
+<section class="relative overflow-hidden bg-gradient-to-br from-emerald-900 via-emerald-700 to-teal-600 py-16 lg:py-24">
+  <div class="absolute inset-0 opacity-10"><div class="absolute top-16 left-16 w-64 h-64 bg-white rounded-full blur-3xl"></div><div class="absolute bottom-16 right-16 w-48 h-48 bg-emerald-300 rounded-full blur-3xl"></div></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
+    <div class="inline-flex items-center gap-2 px-5 py-2 bg-white/10 backdrop-blur rounded-full text-sm text-emerald-100 mb-5"><i class="fas fa-bullseye"></i> আমাদের লক্ষ্য</div>
+    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">ভিশন, মিশন ও উদ্দেশ্য</h1>
+    <p class="text-lg text-emerald-100/80 max-w-2xl mx-auto">আমাদের পথচলার দিকনির্দেশনা ও মূল লক্ষ্য</p>
+  </div>
+</section>
+
+<!-- Vision & Mission Cards -->
+<section class="py-16 lg:py-24">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-5xl mx-auto space-y-8">
+      <!-- Vision -->
+      <div class="bg-gradient-to-br from-emerald-50 to-white rounded-3xl shadow-lg p-8 lg:p-10 border border-emerald-100/50 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-48 h-48 bg-emerald-200/20 rounded-full -mr-16 -mt-16 blur-2xl"></div>
+        <div class="flex items-start gap-6 relative">
+          <div class="w-16 h-16 bg-emerald-100 rounded-2xl flex items-center justify-center shrink-0 shadow-inner"><i class="fas fa-eye text-2xl text-emerald-600"></i></div>
+          <div>
+            <span class="text-xs font-semibold text-emerald-600 uppercase tracking-wider">ভিশন</span>
+            <h2 class="text-2xl lg:text-3xl font-bold text-gray-800 mt-1 mb-4">আমাদের লক্ষ্য</h2>
+            <p class="text-gray-600 leading-relaxed text-lg"><%= settings.vision %></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mission -->
+      <div class="bg-gradient-to-br from-orange-50 to-white rounded-3xl shadow-lg p-8 lg:p-10 border border-orange-100/50 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-48 h-48 bg-orange-200/20 rounded-full -mr-16 -mt-16 blur-2xl"></div>
+        <div class="flex items-start gap-6 relative">
+          <div class="w-16 h-16 bg-orange-100 rounded-2xl flex items-center justify-center shrink-0 shadow-inner"><i class="fas fa-bullseye text-2xl text-orange-500"></i></div>
+          <div>
+            <span class="text-xs font-semibold text-orange-600 uppercase tracking-wider">মিশন</span>
+            <h2 class="text-2xl lg:text-3xl font-bold text-gray-800 mt-1 mb-4">আমাদের অঙ্গীকার</h2>
+            <p class="text-gray-600 leading-relaxed text-lg"><%= settings.mission %></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Detailed Missions -->
+<section class="py-16 lg:py-24 bg-gradient-to-b from-gray-50 to-white">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12">
+      <span class="inline-flex items-center gap-2 px-4 py-1.5 bg-orange-50 text-orange-700 rounded-full text-sm font-medium mb-4"><i class="fas fa-list-check"></i> আমাদের মিশন</span>
+      <h2 class="text-2xl lg:text-3xl font-bold text-gray-800">আমাদের ভিশন অর্জনে আমরা নিম্নলিখিত মিশনগুলো নিয়ে কাজ করে যাচ্ছি</h2>
+      <div class="w-16 h-1 bg-gradient-to-r from-orange-500 to-orange-300 mx-auto mt-4 rounded-full"></div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="bg-white rounded-2xl shadow-md hover:shadow-xl transition-all hover:-translate-y-1 p-6 lg:p-7 border border-gray-50">
+        <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mb-4"><i class="fas fa-laptop-code text-blue-600 text-xl"></i></div>
+        <h3 class="text-lg font-bold text-gray-800 mb-2">যুব ক্ষমতায়ন</h3>
+        <p class="text-gray-600 leading-relaxed text-sm">আধুনিক ও কারিগরি প্রশিক্ষণের মাধ্যমে যুব সমাজকে দক্ষ মানবসম্পদে রূপান্তর করা, যাতে তারা <strong>'স্মার্ট বাংলাদেশ'</strong> বিনির্মাণে অগ্রণী ভূমিকা পালন করতে পারে।</p>
+      </div>
+      <div class="bg-white rounded-2xl shadow-md hover:shadow-xl transition-all hover:-translate-y-1 p-6 lg:p-7 border border-gray-50">
+        <div class="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center mb-4"><i class="fas fa-graduation-cap text-emerald-600 text-xl"></i></div>
+        <h3 class="text-lg font-bold text-gray-800 mb-2">শিক্ষার প্রসার</h3>
+        <p class="text-gray-600 leading-relaxed text-sm">ঝরে পড়া শিক্ষার্থীদের পুনরায় মূলধারার শিক্ষায় ফিরিয়ে আনা এবং নৈতিক ও মূল্যবোধসম্পন্ন শিক্ষার প্রচার ও প্রসার নিশ্চিত করা।</p>
+      </div>
+      <div class="bg-white rounded-2xl shadow-md hover:shadow-xl transition-all hover:-translate-y-1 p-6 lg:p-7 border border-gray-50">
+        <div class="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center mb-4"><i class="fas fa-hand-holding-heart text-red-500 text-xl"></i></div>
+        <h3 class="text-lg font-bold text-gray-800 mb-2">মানবিক সেবা</h3>
+        <p class="text-gray-600 leading-relaxed text-sm">দুর্যোগ ও সংকটে আর্তমানবতার পাশে দাঁড়ানো এবং সুবিধাবঞ্চিত মানুষের মৌলিক চাহিদা (খাদ্য, বস্ত্র ও চিকিৎসা) পূরণে কার্যকর উদ্যোগ গ্রহণ করা।</p>
+      </div>
+      <div class="bg-white rounded-2xl shadow-md hover:shadow-xl transition-all hover:-translate-y-1 p-6 lg:p-7 border border-gray-50">
+        <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center mb-4"><i class="fas fa-people-arrows text-orange-600 text-xl"></i></div>
+        <h3 class="text-lg font-bold text-gray-800 mb-2">সামাজিক উন্নয়ন</h3>
+        <p class="text-gray-600 leading-relaxed text-sm">মাদক, বাল্যবিবাহ ও অসামাজিক কার্যকলাপ মুক্ত একটি আদর্শিক সমাজ গঠনের জন্য জনসচেতনতা সৃষ্টি করা।</p>
+      </div>
+      <div class="bg-white rounded-2xl shadow-md hover:shadow-xl transition-all hover:-translate-y-1 p-6 lg:p-7 border border-gray-50 md:col-span-2 max-w-lg mx-auto">
+        <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mb-4"><i class="fas fa-handshake text-purple-600 text-xl"></i></div>
+        <h3 class="text-lg font-bold text-gray-800 mb-2">একতা ও ভ্রাতৃত্ব</h3>
+        <p class="text-gray-600 leading-relaxed text-sm">ছাত্র ও যুব সমাজের মধ্যে সুসম্পর্ক, ভ্রাতৃত্ব এবং দেশপ্রেমের চেতনা জাগ্রত করার মাধ্যমে একটি ঐক্যবদ্ধ সামাজিক শক্তি গড়ে তোলা।</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Core Values -->
+<section class="py-16 lg:py-20 bg-gradient-to-br from-emerald-800 to-emerald-700">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <div class="inline-flex items-center gap-2 px-5 py-2 bg-white/10 backdrop-blur rounded-full text-sm text-emerald-100 mb-6 border border-white/10"><i class="fas fa-gem"></i> মূলমন্ত্র</div>
+    <h2 class="text-2xl lg:text-3xl font-bold text-white mb-6">আমাদের মূলমন্ত্র (Core Values)</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto">
+      <div class="bg-white/10 backdrop-blur rounded-2xl p-6 border border-white/10 hover:bg-white/15 transition-all hover:-translate-y-1">
+        <div class="w-14 h-14 mx-auto bg-emerald-400/20 rounded-2xl flex items-center justify-center mb-3"><i class="fas fa-graduation-cap text-emerald-300 text-2xl"></i></div>
+        <h4 class="text-white text-xl font-bold">শিক্ষা</h4>
+      </div>
+      <div class="bg-white/10 backdrop-blur rounded-2xl p-6 border border-white/10 hover:bg-white/15 transition-all hover:-translate-y-1">
+        <div class="w-14 h-14 mx-auto bg-orange-400/20 rounded-2xl flex items-center justify-center mb-3"><i class="fas fa-chart-line text-orange-300 text-2xl"></i></div>
+        <h4 class="text-white text-xl font-bold">সমৃদ্ধি</h4>
+      </div>
+      <div class="bg-white/10 backdrop-blur rounded-2xl p-6 border border-white/10 hover:bg-white/15 transition-all hover:-translate-y-1">
+        <div class="w-14 h-14 mx-auto bg-red-400/20 rounded-2xl flex items-center justify-center mb-3"><i class="fas fa-hand-holding-heart text-red-300 text-2xl"></i></div>
+        <h4 class="text-white text-xl font-bold">সেবা</h4>
+      </div>
+      <div class="bg-white/10 backdrop-blur rounded-2xl p-6 border border-white/10 hover:bg-white/15 transition-all hover:-translate-y-1 sm:col-span-1 col-span-2">
+        <div class="w-14 h-14 mx-auto bg-purple-400/20 rounded-2xl flex items-center justify-center mb-3"><i class="fas fa-handshake text-purple-300 text-2xl"></i></div>
+        <h4 class="text-white text-xl font-bold">বন্ধুত্ব</h4>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Values -->
+<section class="py-16 lg:py-24">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12">
+      <span class="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-50 text-emerald-700 rounded-full text-sm font-medium mb-4"><i class="fas fa-gem"></i> মূল্যবোধ</span>
+      <h2 class="text-2xl lg:text-3xl font-bold text-gray-800">আমাদের চার স্তম্ভ</h2>
+      <div class="w-16 h-1 bg-gradient-to-r from-emerald-500 to-emerald-300 mx-auto mt-4 rounded-full"></div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all hover:-translate-y-1 p-6 lg:p-8 text-center border border-gray-50">
+        <div class="w-16 h-16 bg-emerald-100 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-inner"><i class="fas fa-handshake text-2xl text-emerald-600"></i></div>
+        <h4 class="text-lg font-bold text-gray-800 mb-2">সততা</h4>
+        <p class="text-gray-500 text-sm leading-relaxed">আমরা সব কাজে সততা ও নিষ্ঠা বজায় রাখি</p>
+      </div>
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all hover:-translate-y-1 p-6 lg:p-8 text-center border border-gray-50">
+        <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-inner"><i class="fas fa-eye text-2xl text-blue-600"></i></div>
+        <h4 class="text-lg font-bold text-gray-800 mb-2">স্বচ্ছতা</h4>
+        <p class="text-gray-500 text-sm leading-relaxed">আমাদের সকল কার্যক্রমে স্বচ্ছতা বজায় রাখি</p>
+      </div>
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all hover:-translate-y-1 p-6 lg:p-8 text-center border border-gray-50">
+        <div class="w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-inner"><i class="fas fa-scale-balanced text-2xl text-purple-600"></i></div>
+        <h4 class="text-lg font-bold text-gray-800 mb-2">জবাবদিহিতা</h4>
+        <p class="text-gray-500 text-sm leading-relaxed">আমরা আমাদের কাজের জন্য জবাবদিহি করি</p>
+      </div>
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all hover:-translate-y-1 p-6 lg:p-8 text-center border border-gray-50">
+        <div class="w-16 h-16 bg-rose-100 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-inner"><i class="fas fa-heart text-2xl text-rose-500"></i></div>
+        <h4 class="text-lg font-bold text-gray-800 mb-2">মানবতা</h4>
+        <p class="text-gray-500 text-sm leading-relaxed">মানবতার সেবায় আমরা নিবেদিত</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Objectives -->
+<section class="py-16 lg:py-24 bg-gradient-to-b from-gray-50 to-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12">
+      <span class="inline-flex items-center gap-2 px-4 py-1.5 bg-indigo-50 text-indigo-700 rounded-full text-sm font-medium mb-4"><i class="fas fa-list-check"></i> আমাদের উদ্দেশ্য</span>
+      <h2 class="text-2xl lg:text-3xl font-bold text-gray-800">আমাদের ১৫টি মূল উদ্দেশ্য</h2>
+      <p class="text-gray-500 mt-3 max-w-2xl mx-auto">সংগঠনের গঠনতন্ত্র অনুযায়ী নিম্নলিখিত উদ্দেশ্যগুলো বাস্তবায়নে আমরা প্রতিশ্রুতিবদ্ধ</p>
+      <div class="w-16 h-1 bg-gradient-to-r from-indigo-500 to-indigo-300 mx-auto mt-4 rounded-full"></div>
+    </div>
+    <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="flex items-start gap-4 p-5 bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow border border-gray-50">
+        <div class="w-9 h-9 bg-indigo-100 rounded-xl flex items-center justify-center shrink-0"><span class="text-sm font-bold text-indigo-600">১</span></div>
+        <p class="text-gray-700 leading-relaxed">সমাজে একতা ও ভ্রাতৃত্ব প্রতিষ্ঠা এবং ছাত্র-যুব সমাজকে মাদক ও সামাজিক অনাচার থেকে রক্ষা করা</p>
+      </div>
+      <div class="flex items-start gap-4 p-5 bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow border border-gray-50">
+        <div class="w-9 h-9 bg-emerald-100 rounded-xl flex items-center justify-center shrink-0"><span class="text-sm font-bold text-emerald-600">২</span></div>
+        <p class="text-gray-700 leading-relaxed">এলাকার আর্থ-সামাজিক অবস্থার উন্নয়নের লক্ষ্যে কাজ করা</p>
+      </div>
+      <div class="flex items-start gap-4 p-5 bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow border border-gray-50">
+        <div class="w-9 h-9 bg-orange-100 rounded-xl flex items-center justify-center shrink-0"><span class="text-sm font-bold text-orange-600">৩</span></div>
+        <p class="text-gray-700 leading-relaxed">মেধাবী ও দরিদ্র শিক্ষার্থীদের শিক্ষার জন্য আর্থিক ও নৈতিক সহায়তা প্রদান</p>
+      </div>
+      <div class="flex items-start gap-4 p-5 bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow border border-gray-50">
+        <div class="w-9 h-9 bg-rose-100 rounded-xl flex items-center justify-center shrink-0"><span class="text-sm font-bold text-rose-600">৪</span></div>
+        <p class="text-gray-700 leading-relaxed">বৃহত্তর ধর্মীয় উৎসবসমূহে সাধ্যমত সহায়তা ও জনসচেতনতা মূলক কার্যক্রম পরিচালনা</p>
+      </div>
+      <div class="flex items-start gap-4 p-5 bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow border border-gray-50">
+        <div class="w-9 h-9 bg-cyan-100 rounded-xl flex items-center justify-center shrink-0"><span class="text-sm font-bold text-cyan-600">৫</span></div>
+        <p class="text-gray-700 leading-relaxed">প্রতি বছর এলাকার কৃতি শিক্ষার্থীদের সম্মাননা ও উপহার বিতরণ</p>
+      </div>
+      <div class="flex items-start gap-4 p-5 bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow border border-gray-50">
+        <div class="w-9 h-9 bg-purple-100 rounded-xl flex items-center justify-center shrink-0"><span class="text-sm font-bold text-purple-600">৬</span></div>
+        <p class="text-gray-700 leading-relaxed">দুস্থ, অসহায় ও এতিম মানুষদের সাধ্যমত সহায়তা প্রদান</p>
+      </div>
+      <div class="flex items-start gap-4 p-5 bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow border border-gray-50">
+        <div class="w-9 h-9 bg-teal-100 rounded-xl flex items-center justify-center shrink-0"><span class="text-sm font-bold text-teal-600">৭</span></div>
+        <p class="text-gray-700 leading-relaxed">বেকার যুবকদের আত্মকর্মসংস্থানের জন্য প্রশিক্ষণ ও সহায়তা প্রদান</p>
+      </div>
+      <div class="flex items-start gap-4 p-5 bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow border border-gray-50">
+        <div class="w-9 h-9 bg-pink-100 rounded-xl flex items-center justify-center shrink-0"><span class="text-sm font-bold text-pink-600">৮</span></div>
+        <p class="text-gray-700 leading-relaxed">স্কুল-কলেজ ও শিক্ষা প্রতিষ্ঠানে স্বেচ্ছাশ্রম ভিত্তিক পরিচ্ছন্নতা ও সচেতনতা কার্যক্রম পরিচালনা</p>
+      </div>
+      <div class="flex items-start gap-4 p-5 bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow border border-gray-50">
+        <div class="w-9 h-9 bg-red-100 rounded-xl flex items-center justify-center shrink-0"><span class="text-sm font-bold text-red-600">৯</span></div>
+        <p class="text-gray-700 leading-relaxed">মাদকের কুফল সম্পর্কে ব্যাপক জনসচেতনতা সৃষ্টি ও মাদকবিরোধী কার্যক্রম পরিচালনা</p>
+      </div>
+      <div class="flex items-start gap-4 p-5 bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow border border-gray-50">
+        <div class="w-9 h-9 bg-emerald-100 rounded-xl flex items-center justify-center shrink-0"><span class="text-sm font-bold text-emerald-600">১০</span></div>
+        <p class="text-gray-700 leading-relaxed">রক্তদান কর্মসূচি আয়োজন ও জরুরি রক্ত সরবরাহ নিশ্চিতকরণ</p>
+      </div>
+      <div class="flex items-start gap-4 p-5 bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow border border-gray-50">
+        <div class="w-9 h-9 bg-blue-100 rounded-xl flex items-center justify-center shrink-0"><span class="text-sm font-bold text-blue-600">১১</span></div>
+        <p class="text-gray-700 leading-relaxed">জাতীয় ও আন্তর্জাতিক দিবসসমূহ যথাযথভাবে পালন ও জাতীয় উৎসব আয়োজন</p>
+      </div>
+      <div class="flex items-start gap-4 p-5 bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow border border-gray-50">
+        <div class="w-9 h-9 bg-amber-100 rounded-xl flex items-center justify-center shrink-0"><span class="text-sm font-bold text-amber-600">১২</span></div>
+        <p class="text-gray-700 leading-relaxed">বিনামূল্যে স্বাস্থ্যসেবা ও চক্ষু ক্যাম্পের আয়োজন</p>
+      </div>
+      <div class="flex items-start gap-4 p-5 bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow border border-gray-50">
+        <div class="w-9 h-9 bg-green-100 rounded-xl flex items-center justify-center shrink-0"><span class="text-sm font-bold text-green-600">১৩</span></div>
+        <p class="text-gray-700 leading-relaxed">পরিবেশ সুরক্ষা, বৃক্ষরোপণ ও বাল্যবিবাহ প্রতিরোধে কার্যক্রম পরিচালনা</p>
+      </div>
+      <div class="flex items-start gap-4 p-5 bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow border border-gray-50">
+        <div class="w-9 h-9 bg-violet-100 rounded-xl flex items-center justify-center shrink-0"><span class="text-sm font-bold text-violet-600">১৪</span></div>
+        <p class="text-gray-700 leading-relaxed">ক্রীড়া ও সাংস্কৃতিক প্রতিযোগিতা আয়োজন ও সাংস্কৃতিক চর্চার প্রসার</p>
+      </div>
+      <div class="flex items-start gap-4 p-5 bg-white rounded-2xl shadow-sm hover:shadow-md transition-shadow border border-gray-50 md:col-span-2">
+        <div class="w-9 h-9 bg-sky-100 rounded-xl flex items-center justify-center shrink-0"><span class="text-sm font-bold text-sky-600">১৫</span></div>
+        <p class="text-gray-700 leading-relaxed">যে কোনো প্রাকৃতিক ও মানবসৃষ্ট দুর্যোগে এগিয়ে আসা এবং ত্রাণ ও পুনর্বাসন কার্যক্রম পরিচালনা</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

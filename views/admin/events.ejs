@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ইভেন্ট ব্যবস্থাপনা</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tailwind.css">
+  <link rel="stylesheet" href="/css/custom.css?v=7">
+  <link rel="stylesheet" href="/css/admin-modern.css?v=1">
+  <style>
+    .ql-toolbar.ql-snow { border-radius: 0.75rem 0.75rem 0 0; border-color: #e5e7eb; font-family: 'Hind Siliguri', sans-serif; }
+    .ql-container.ql-snow { border-radius: 0 0 0.75rem 0.75rem; border-color: #e5e7eb; min-height: 150px; font-family: 'Hind Siliguri', sans-serif; font-size: 1rem; }
+    .ql-editor { min-height: 150px; }
+    .ql-editor p { margin-bottom: 0.75em; }
+  </style>
+</head>
+<body class="font-bengali bg-gray-50 admin-body">
+<div class="admin-toast" id="adminToast"><%= toastMsg || '' %></div>
+
+<%- include('../partials/admin-topbar', { pageTitle: 'ইভেন্ট ব্যবস্থাপনা', sessionUser: user }) %>
+
+<div class="admin-layout">
+  <%- include('../partials/admin-sidebar', { currentPage: 'events' }) %>
+
+  <main class="admin-content">
+    <div class="admin-page-header flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+      <h1 class="text-xl lg:text-2xl font-bold text-gray-800"><i class="fas fa-calendar ml-3 text-emerald-600"></i>ইভেন্ট ব্যবস্থাপনা</h1>
+      <div class="flex gap-2">
+        <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-colors" onclick="openCalendarModal()"><i class="fas fa-calendar-days ml-2"></i>ক্যালেন্ডার</button>
+        <button class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-colors" onclick="showForm()"><i class="fas fa-plus ml-2"></i>নতুন ইভেন্ট</button>
+      </div>
+    </div>
+
+    <% if (editEvent) { %>
+    <div class="admin-form-card bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6" id="eventForm">
+      <h2 class="text-lg font-bold text-emerald-700 mb-5"><i class="fas fa-pen ml-2"></i>ইভেন্ট সম্পাদনা</h2>
+      <form action="/admin/events/<%= editEvent.id %>" method="POST">
+        <input type="hidden" name="_method" value="PUT">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700 mb-1.5">শিরোনাম *</label><input type="text" name="title" value="<%= editEvent.title %>" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+              <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-1.5">বিবরণ</label>
+                <div id="editor-edit" class="bg-white"></div>
+                <input type="hidden" name="description" id="content-edit" value="<%= editEvent.description %>">
+              </div>
+              <div><label class="block text-sm font-medium text-gray-700 mb-1.5">তারিখ *</label><input type="date" name="date" value="<%= editEvent.date %>" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+            <div><label class="block text-sm font-medium text-gray-700 mb-1.5">সময়</label><input type="time" name="time" value="<%= editEvent.time || '' %>" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+            <div><label class="block text-sm font-medium text-gray-700 mb-1.5">ধরন</label><select name="type" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"><option value="general" <%= editEvent.type === 'general' ? 'selected' : '' %>>সাধারণ</option><option value="special" <%= editEvent.type === 'special' ? 'selected' : '' %>>বিশেষ</option><option value="workshop" <%= editEvent.type === 'workshop' ? 'selected' : '' %>>কর্মশালা</option><option value="campaign" <%= editEvent.type === 'campaign' ? 'selected' : '' %>>ক্যাম্পেইন</option><option value="meeting" <%= editEvent.type === 'meeting' ? 'selected' : '' %>>সভা</option></select></div>
+            <div><label class="block text-sm font-medium text-gray-700 mb-1.5">অবস্থান</label><input type="text" name="location" value="<%= editEvent.location || '' %>" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          </div>
+        <div class="flex gap-3 mt-6">
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-colors"><i class="fas fa-save ml-2"></i>হালনাগাদ</button>
+          <a href="/admin/events" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-5 py-2.5 rounded-xl text-sm font-medium transition-colors"><i class="fas fa-times ml-2"></i>বাতিল</a>
+        </div>
+      </form>
+    </div>
+    <% } %>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6 hidden" id="eventFormNew">
+      <h2 class="text-lg font-bold text-emerald-700 mb-5"><i class="fas fa-plus ml-2"></i>নতুন ইভেন্ট</h2>
+      <form action="/admin/events" method="POST">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700 mb-1.5">শিরোনাম *</label><input type="text" name="title" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+              <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-1.5">বিবরণ</label>
+                <div id="editor-new" class="bg-white"></div>
+                <input type="hidden" name="description" id="content-new">
+              </div>
+              <div><label class="block text-sm font-medium text-gray-700 mb-1.5">তারিখ *</label><input type="date" name="date" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+            <div><label class="block text-sm font-medium text-gray-700 mb-1.5">সময়</label><input type="time" name="time" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+            <div><label class="block text-sm font-medium text-gray-700 mb-1.5">ধরন</label><select name="type" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"><option value="general">সাধারণ</option><option value="special">বিশেষ</option><option value="workshop">কর্মশালা</option><option value="campaign">ক্যাম্পেইন</option><option value="meeting">সভা</option></select></div>
+            <div><label class="block text-sm font-medium text-gray-700 mb-1.5">অবস্থান</label><input type="text" name="location" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-base bg-white"></div>
+          </div>
+        <div class="flex gap-3 mt-6">
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-colors"><i class="fas fa-save ml-2"></i>সংরক্ষণ</button>
+          <button type="button" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-5 py-2.5 rounded-xl text-sm font-medium transition-colors" onclick="hideForm()"><i class="fas fa-times ml-2"></i>বাতিল</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
+      <div class="relative">
+        <i class="fas fa-search absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+        <input type="text" class="table-search pr-10 pl-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none w-full sm:w-64 bg-white" placeholder="🔍 খুঁজুন...">
+      </div>
+      <span class="text-xs text-gray-400">মোট: <%= events.length %> টি</span>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+      <table class="w-full">
+        <thead><tr><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">শিরোনাম</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">ধরন</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">তারিখ</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">সময়</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">অবস্থান</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">স্ট্যাটাস</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50 border-b border-gray-100">কার্যক্রম</th></tr></thead>
+        <tbody>
+          <% if (events.length) { %>
+            <% events.sort((a,b) => new Date(b.date) - new Date(a.date)).forEach(e => { const isPast = new Date(e.date) < new Date(); %>
+            <tr class="hover:bg-gray-50/50">
+              <td class="px-4 py-3 text-sm text-gray-700 border-b border-gray-50 font-medium"><%= e.title %></td>
+              <td class="px-4 py-3 text-sm text-gray-700 border-b border-gray-50"><span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium <%= {general:'bg-gray-100 text-gray-600',special:'bg-orange-100 text-orange-600',workshop:'bg-purple-100 text-purple-600',campaign:'bg-emerald-100 text-emerald-600',meeting:'bg-blue-100 text-blue-600'}[e.type] || 'bg-gray-100 text-gray-600' %>"><%= {general:'সাধারণ',special:'বিশেষ',workshop:'কর্মশালা',campaign:'ক্যাম্পেইন',meeting:'সভা'}[e.type] || e.type %></span></td>
+              <td class="px-4 py-3 text-sm text-gray-700 border-b border-gray-50"><%= new Date(e.date).toLocaleDateString('bn-BD') %></td>
+              <td class="px-4 py-3 text-sm text-gray-700 border-b border-gray-50"><%= e.time || '-' %></td>
+              <td class="px-4 py-3 text-sm text-gray-700 border-b border-gray-50"><%= e.location || '-' %></td>
+              <td class="px-4 py-3 text-sm text-gray-700 border-b border-gray-50"><span class="inline-block px-3 py-1 rounded-full text-xs font-medium <%= isPast ? 'bg-red-50 text-red-600' : 'bg-emerald-50 text-emerald-600' %>"><%= isPast ? 'সমাপ্ত' : 'আসন্ন' %></span></td>
+              <td class="px-4 py-3 text-sm text-gray-700 border-b border-gray-50">
+                <div class="flex gap-2">
+                  <a href="/admin/events/edit/<%= e.id %>" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"><i class="fas fa-pen"></i></a>
+                  <form action="/admin/events/<%= e.id %>" method="POST" style="display:inline;">
+                    <input type="hidden" name="_method" value="DELETE">
+                    <button type="button" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition-colors" data-confirm="<%= e.title %>-টি মুছবেন?"><i class="fas fa-trash"></i></button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            <% }) %>
+          <% } else { %>
+            <tr><td colspan="6" class="px-4 py-12 text-center">
+              <div class="text-4xl text-gray-300 mb-3"><i class="fas fa-calendar"></i></div>
+              <p class="text-gray-400 text-sm">কোনো ইভেন্ট নেই</p>
+            </td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<!-- Calendar Modal -->
+<div class="modal-overlay" id="calendarModal" style="display:none;">
+  <div class="modal-box" style="max-width:900px;width:95%;max-height:90vh;overflow-y:auto;">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-bold text-gray-800"><i class="fas fa-calendar-days ml-2 text-indigo-600"></i>ইভেন্ট ক্যালেন্ডার</h3>
+      <button class="text-gray-400 hover:text-gray-600 text-2xl leading-none" onclick="closeCalendarModal()">&times;</button>
+    </div>
+    <div id="adminCalendar"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <div class="text-5xl mb-3">⚠️</div>
+    <h3 class="text-lg font-bold text-gray-800 mb-2">নিশ্চিত করুন</h3>
+    <p class="text-gray-500 text-sm mb-6" id="confirmMsg">আপনি কি নিশ্চিত?</p>
+    <div class="flex gap-3 justify-center">
+      <button class="bg-red-500 hover:bg-red-600 text-white px-6 py-2.5 rounded-xl text-sm font-medium transition-colors" id="confirmYes">হ্যাঁ</button>
+      <button class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2.5 rounded-xl text-sm font-medium transition-colors" id="confirmNo">বাতিল</button>
+    </div>
+  </div>
+</div>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css">
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+<script src="/js/admin.js?v=7"></script>
+<script src="/js/admin-modern.js?v=1"></script>
+<script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+<script>
+
+
+
+const toast = document.getElementById('adminToast');
+if (toast && toast.textContent.trim()) { toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 4000); }
+function showForm() { document.getElementById('eventFormNew').classList.remove('hidden'); window.scrollTo({top: 0, behavior: 'smooth'}); }
+function hideForm() { document.getElementById('eventFormNew').classList.add('hidden'); }
+
+const toolbarOptions = [
+  ['bold', 'italic', 'underline', 'strike'],
+  ['blockquote', 'code-block'],
+  [{ 'header': 1 }, { 'header': 2 }],
+  [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+  [{ 'script': 'sub'}, { 'script': 'super' }],
+  [{ 'indent': '-1'}, { 'indent': '+1' }],
+  [{ 'direction': 'rtl' }],
+  [{ 'size': ['small', false, 'large', 'huge'] }],
+  [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+  [{ 'color': [] }, { 'background': [] }],
+  [{ 'font': [] }],
+  [{ 'align': [] }],
+  ['clean'],
+  ['link', 'image', 'video']
+];
+
+// Initialize Quill for New Form
+const quillNew = new Quill('#editor-new', {
+  theme: 'snow',
+  modules: { toolbar: toolbarOptions },
+  placeholder: 'এখানে ইভেন্টের বিস্তারিত লিখুন...'
+});
+// Calendar Modal
+let adminCalendar = null;
+function openCalendarModal() {
+  const modal = document.getElementById('calendarModal');
+  modal.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+  if (!adminCalendar) {
+    adminCalendar = new FullCalendar.Calendar(document.getElementById('adminCalendar'), {
+      initialView: 'dayGridMonth',
+      locale: 'bn',
+      height: 'auto',
+      headerToolbar: {
+        left: 'prev,next today',
+        center: 'title',
+        right: 'dayGridMonth'
+      },
+      buttonText: { today: 'আজ' },
+      noEventsText: 'কোনো ইভেন্ট নেই',
+      dayHeaderFormat: { weekday: 'short' },
+      events: '/events/json',
+      eventClick: function(info) {
+        const id = info.event.id;
+        if (id) window.location.href = '/admin/events/edit/' + id;
+      }
+    });
+    adminCalendar.render();
+  } else {
+    adminCalendar.refetchEvents();
+  }
+}
+function closeCalendarModal() {
+  document.getElementById('calendarModal').style.display = 'none';
+  document.body.style.overflow = '';
+}
+document.getElementById('calendarModal').addEventListener('click', function(e) {
+  if (e.target === this) closeCalendarModal();
+});
+
+const formNew = document.querySelector('#eventFormNew form');
+if (formNew) {
+  formNew.onsubmit = function() {
+    document.querySelector('#content-new').value = quillNew.root.innerHTML;
+  };
+}
+
+// Initialize Quill for Edit Form
+const editorEdit = document.querySelector('#editor-edit');
+if (editorEdit) {
+  const quillEdit = new Quill('#editor-edit', {
+    theme: 'snow',
+    modules: { toolbar: toolbarOptions }
+  });
+  // Set initial value
+  const initialContent = document.querySelector('#content-edit').value;
+  quillEdit.clipboard.dangerouslyPasteHTML(initialContent);
+  
+  const formEdit = editorEdit.closest('form');
+  formEdit.onsubmit = function() {
+    document.querySelector('#content-edit').value = quillEdit.root.innerHTML;
+  };
+}
+</script>
+</body>
+</html>
